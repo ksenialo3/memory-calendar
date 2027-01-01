@@ -1,0 +1,271 @@
+
+/* =========================
+   Экран воспоминания
+========================= */
+
+.memory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.close-button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 32px;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.save-text-button {
+    padding: 10px 0;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#memory-heading {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.8px;
+}
+
+.memory-subtitle {
+    margin: 8px 0 28px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* =========================
+   Выбор даты
+========================= */
+
+.memory-label {
+    display: block;
+    margin: 22px 0 10px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.memory-date {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #e1dcd5;
+    border-radius: 6px;
+    background: #f0ede8;
+    color: var(--text);
+    font-size: 16px;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.memory-date::-webkit-date-and-time-value {
+    text-align: left;
+}
+
+/* =========================
+   Область фотографии
+========================= */
+
+.memory-photo-area {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    margin-top: 20px;
+    overflow: hidden;
+    background: #e9e5df;
+}
+
+.photo-placeholder {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.photo-placeholder span {
+    font-size: 14px;
+    color: var(--text);
+}
+
+.photo-placeholder small {
+    font-size: 11px;
+}
+
+#memory-photo-preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.remove-photo-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    font-size: 26px;
+}
+
+/* =========================
+   Камера и галерея
+========================= */
+
+.photo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.photo-actions button {
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid #e1dcd5;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 14px;
+}
+
+/* =========================
+   Текст воспоминания
+========================= */
+
+.memory-text {
+    display: block;
+    width: 100%;
+    min-height: 150px;
+    padding: 14px;
+
+    border: 1px solid #e1dcd5;
+    border-radius: 6px;
+
+    background: transparent;
+    color: var(--text);
+
+    font-size: 16px;
+    line-height: 1.6;
+
+    resize: vertical;
+}
+
+.memory-text::placeholder {
+    color: var(--muted);
+}
+
+.memory-text:focus,
+.memory-date:focus {
+    outline: 1px solid var(--accent);
+}
+
+/* =========================
+   Сохранение
+========================= */
+
+.save-memory-button {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 24px;
+    padding: 14px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: var(--accent);
+    color: white;
+
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.save-memory-button:disabled,
+.save-text-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.memory-error {
+    color: #a64b45;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* =========================
+   Воспоминание без фотографии
+========================= */
+
+.photo-day.text-only {
+    background: #dce0d4;
+}
+
+.photo-day.text-only::after {
+    display: none;
+}
+
+.photo-day.text-only .photo-day-number {
+    color: var(--text);
+    text-shadow: none;
+}
+
+.text-memory-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35%;
+    height: 35%;
+    color: var(--accent);
+    pointer-events: none;
+}
+
+/* =========================
+   Последнее воспоминание
+========================= */
+
+.latest-memory-content {
+    cursor: pointer;
+}
+
+.latest-memory-note {
+    padding: 24px;
+    background: #e9e5df;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.latest-memory-note p {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+}
