@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./style.css?v=7">
     <link rel="stylesheet" href="./memory.css?v=7">
     <link rel="stylesheet" href="./card.css?v=8">
+    <link rel="stylesheet" href="./settings.css?v=9">
 
 </head>
 
@@ -58,6 +59,34 @@
             <div id="year-calendar"
                  class="year-calendar">
             </div>
+
+            <button id="open-settings"
+        class="settings-trigger"
+        type="button">
+
+    <svg width="17"
+         height="17"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+
+        <circle cx="12" cy="12" r="3"/>
+
+        <path d="M12 2V5 M12 19V22
+                 M2 12H5 M19 12H22
+                 M5 5L7 7 M17 17L19 19
+                 M5 19L7 17 M17 7L19 5"/>
+
+        <circle cx="12" cy="12" r="7"/>
+
+    </svg>
+
+    Настройки
+
+</button>
 
         </section>
 
@@ -473,12 +502,159 @@
 
 </section>
 
+<!-- Экран настроек -->
+
+<section id="settings-screen"
+         class="screen settings-screen"
+         hidden>
+
+    <header class="settings-header">
+
+        <h1>Настройки</h1>
+
+        <button id="close-settings"
+                class="settings-close"
+                type="button"
+                aria-label="Закрыть">
+
+            ×
+
+        </button>
+
+    </header>
+
+    <p class="settings-label">
+        Твои воспоминания
+    </p>
+
+    <div class="storage-card">
+
+        <p class="storage-caption">
+            Сохранено на устройстве
+        </p>
+
+        <p id="storage-count"
+           class="storage-count">
+
+            0
+
+        </p>
+
+        <p id="storage-size"
+           class="storage-size">
+
+            0 МБ
+
+        </p>
+
+    </div>
+
+    <p class="settings-label">
+        Резервное копирование
+    </p>
+
+    <div class="settings-group">
+
+        <button id="export-memories"
+                class="settings-action"
+                type="button">
+
+            <svg width="23"
+                 height="23"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M12 3V16
+                         M7 11L12 16L17 11
+                         M4 17V21H20V17"/>
+
+            </svg>
+
+            <span class="settings-action-text">
+
+                <strong>Сохранить копию</strong>
+
+                <small>
+                    Все фотографии и записи
+                </small>
+
+            </span>
+
+            <span class="settings-chevron">›</span>
+
+        </button>
+
+        <button id="import-memories"
+                class="settings-action"
+                type="button">
+
+            <svg width="23"
+                 height="23"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M12 17V4
+                         M7 9L12 4L17 9
+                         M4 17V21H20V17"/>
+
+            </svg>
+
+            <span class="settings-action-text">
+
+                <strong>Восстановить из копии</strong>
+
+                <small>
+                    Перенести свои воспоминания
+                </small>
+
+            </span>
+
+            <span class="settings-chevron">›</span>
+
+        </button>
+
+    </div>
+
+    <input id="backup-file-input"
+           type="file"
+           accept=".json,application/json"
+           hidden>
+
+    <p id="backup-status"
+       class="backup-status"
+       role="status"
+       hidden>
+    </p>
+
+    <p class="settings-privacy">
+
+        Твои воспоминания принадлежат только тебе.
+
+        <span>
+            Они хранятся на твоём устройстве.
+            Сохраняй резервные копии,
+            чтобы не потерять важное.
+        </span>
+
+    </p>
+
+</section>
+
     </main>
 
-    <script src="./db.js?v=8" defer></script>
+    <script src="./db.js?v=9" defer></script>
     <script src="./app.js?v=7" defer></script>
     <script src="./memory.js?v=8" defer></script>
     <script src="./card.js?v=8" defer></script>
+    <script src="./settings.js?v=9" defer></script>
 
 </body>
 </html>

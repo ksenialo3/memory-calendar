@@ -127,10 +127,57 @@ async function remove(date) {
 
 }
 
+
+// Сохранение нескольких воспоминаний
+
+async function saveMany(records) {
+
+    const db = await open();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(
+            STORE_NAME,
+            "readwrite"
+        );
+
+        const store = transaction.objectStore(
+            STORE_NAME
+        );
+
+        transaction.oncomplete = () => resolve();
+
+        transaction.onerror = () =>
+            reject(transaction.error);
+
+        transaction.onabort = () =>
+            reject(transaction.error);
+
+        try {
+
+            for (const record of records) {
+
+                store.put(record);
+
+            }
+
+        } catch (error) {
+
+            transaction.abort();
+
+            reject(error);
+
+        }
+
+    });
+
+}
+
 return {
     getAll,
     save,
-    remove
+    remove,
+    saveMany
 };
 
 })();
