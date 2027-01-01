@@ -1,37 +1,58 @@
 
-<main class="app">
+<!DOCTYPE html>
+<html lang="ru">
 
-    <section id="year-screen" class="screen">
+<head>
+    <meta charset="UTF-8">
 
-        <header class="year-header">
+    <meta name="viewport"
+          content="width=device-width,
+                   initial-scale=1.0,
+                   viewport-fit=cover">
 
-            <div class="year-heading">
+    <meta name="theme-color" content="#faf8f5">
 
-                <h1 id="current-year"></h1>
+    <title>Календарь воспоминаний</title>
 
-                <p class="subtitle">
-                    Сохраняй то, что хочется помнить.
-                </p>
+    <link rel="stylesheet" href="./style.css">
+</head>
 
+<body>
+
+    <main class="app">
+
+        <section id="year-screen" class="screen">
+
+            <header class="year-header">
+
+                <div class="year-heading">
+
+                    <h1 id="current-year"></h1>
+
+                    <p class="subtitle">
+                        Сохраняй то, что хочется помнить.
+                    </p>
+
+                </div>
+
+                <button id="create-memory"
+                        class="add-button"
+                        type="button"
+                        aria-label="Создать воспоминание">
+                    +
+                </button>
+
+            </header>
+
+            <div id="year-calendar"
+                 class="year-calendar">
             </div>
 
-            <button id="create-memory"
-                    class="add-button"
-                    type="button"
-                    aria-label="Создать воспоминание">
-                +
-            </button>
+        </section>
 
-        </header>
+    </main>
 
-        <div id="year-calendar"
-             class="year-calendar">
-        </div>
+    <script src="./app.js" defer></script>
 
-    </section>
-
-</main>
-
-<script src="app.js" defer></script>
 </body>
 </html>
