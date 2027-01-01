@@ -544,3 +544,19 @@ h2 {
         margin-bottom: 4px;
     }
 }
+
+/* Блокировка масштабирования страницы */
+
+html,
+body,
+.app,
+.screen {
+    touch-action: pan-x pan-y;
+}
+
+/* Собственные жесты фотокалендаря */
+
+#month-gesture-area,
+#month-gesture-area * {
+    touch-action: pan-y;
+}

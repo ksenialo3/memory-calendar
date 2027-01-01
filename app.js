@@ -66,14 +66,6 @@ const backToYear = document.getElementById(
     "back-to-year"
 );
 
-const changeScaleButton = document.getElementById(
-    "change-scale"
-);
-
-const scaleIcon = document.getElementById(
-    "scale-icon"
-);
-
 const gestureArea = document.getElementById(
     "month-gesture-area"
 );
@@ -371,9 +363,8 @@ function renderPhotoMonth(year, month) {
     }
 
     monthCounter.textContent =
-        `0 из ${daysInMonth} воспоминаний`;
+        `0 из ${daysInMonth}`;
 
-    updateScaleIcon();
 
     renderLatestMemory();
 
@@ -439,76 +430,6 @@ function animateGrid() {
             duration: 180,
             easing: "ease-out"
         }
-    );
-
-}
-
-// =========================
-// Кнопка масштаба
-// =========================
-
-changeScaleButton.addEventListener("click", () => {
-
-    const nextIndex =
-        (scaleIndex + 1) % scaleLevels.length;
-
-    setScale(nextIndex);
-
-});
-
-// =========================
-// Иконка масштаба
-// =========================
-
-function updateScaleIcon() {
-
-    scaleIcon.innerHTML = "";
-
-    const count = [4, 3, 2][scaleIndex];
-
-    const gap = 1.5;
-
-    const size = (
-        24 - (count - 1) * gap
-    ) / count;
-
-    for (let row = 0; row < count; row++) {
-
-        for (let col = 0; col < count; col++) {
-
-            const square = document.createElementNS(
-                "http://www.w3.org/2000/svg",
-                "rect"
-            );
-
-            square.setAttribute(
-                "x",
-                col * (size + gap)
-            );
-
-            square.setAttribute(
-                "y",
-                row * (size + gap)
-            );
-
-            square.setAttribute("width", size);
-            square.setAttribute("height", size);
-            square.setAttribute("rx", "0.5");
-
-            square.setAttribute(
-                "fill",
-                "currentColor"
-            );
-
-            scaleIcon.appendChild(square);
-
-        }
-
-    }
-
-    changeScaleButton.setAttribute(
-        "aria-label",
-        `Масштаб: ${scaleLevels[scaleIndex]} столбцов. Изменить масштаб`
     );
 
 }
@@ -598,8 +519,8 @@ gestureArea.addEventListener(
                 distance: getTouchDistance(
                     event.touches
                 ),
-                changed: false
-            };
+                startScale: scaleIndex
+       };
 
             if (event.cancelable) {
 
@@ -633,6 +554,7 @@ gestureArea.addEventListener(
 // Движение пальцев
 // =========================
 
+
 gestureArea.addEventListener(
     "touchmove",
     (event) => {
@@ -649,37 +571,22 @@ gestureArea.addEventListener(
 
             }
 
-            if (
-                event.touches.length !== 2 ||
-                gesture.changed
-            ) return;
+            if (event.touches.length !== 2) return;
 
             const distance = getTouchDistance(
                 event.touches
             );
 
-            const ratio =
-                distance / gesture.distance;
+            const ratio = distance / gesture.distance;
 
-            // Разведение пальцев
+            const steps = Math.round(
+                Math.log(ratio) / Math.log(1.6)
+            );
 
-            if (ratio > 1.25) {
+            const targetScale =
+                gesture.startScale + steps;
 
-                gesture.changed = true;
-
-                setScale(scaleIndex + 1);
-
-            }
-
-            // Сведение пальцев
-
-            else if (ratio < 0.8) {
-
-                gesture.changed = true;
-
-                setScale(scaleIndex - 1);
-
-            }
+            setScale(targetScale);
 
             return;
 
@@ -716,6 +623,7 @@ gestureArea.addEventListener(
     },
     { passive: false }
 );
+
 
 // =========================
 // Завершение касания
@@ -861,3 +769,43 @@ function renderLatestMemory() {
 // =========================
 
 renderYear(currentYear);
+
+// Блокировка системного масштабирования
+
+document.addEventListener(
+    "touchmove",
+    (event) => {
+
+        if (
+            event.touches.length > 1 &&
+            event.cancelable
+        ) {
+
+            event.preventDefault();
+
+        }
+
+    },
+    { passive: false }
+);
+
+// Дополнительная защита для Сафари
+
+["gesturestart", "gesturechange", "gestureend"]
+    .forEach(type => {
+
+        document.addEventListener(
+            type,
+            (event) => {
+
+                if (event.cancelable) {
+
+                    event.preventDefault();
+
+                }
+
+            },
+            { passive: false }
+        );
+
+    });

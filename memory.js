@@ -92,6 +92,35 @@ function getMemoryPhotoUrl(memory) {
 // =========================
 // Открытие формы
 // =========================
+function populateMemoryDates(minDate, maxDate) {
+
+    memoryDate.replaceChildren();
+
+    const start = new Date(minDate + "T12:00:00");
+    const end = new Date(maxDate + "T12:00:00");
+
+    for (
+        let date = new Date(end);
+        date >= start;
+        date.setDate(date.getDate() - 1)
+    ) {
+
+        const key = getDateKey(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate()
+        );
+
+        const option = document.createElement("option");
+
+        option.value = key;
+        option.textContent = formatMemoryDate(key);
+
+        memoryDate.appendChild(option);
+
+    }
+
+}
 
 function openMemoryEditor(date) {
 
@@ -143,7 +172,12 @@ function openMemoryEditor(date) {
 
     }
 
-    loadMemoryDraft(date);
+    populateMemoryDates(
+    memoryDate.min,
+    memoryDate.max
+);
+
+loadMemoryDraft(date);
 
     yearScreen.hidden = true;
     monthScreen.hidden = true;
@@ -740,7 +774,7 @@ renderPhotoMonth = function (year, month) {
     ).getDate();
 
     monthCounter.textContent =
-        `${count} из ${daysInMonth} воспоминаний`;
+        `${count} из ${daysInMonth}`;
 
 };
 

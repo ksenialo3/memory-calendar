@@ -7,9 +7,11 @@
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width,
-                   initial-scale=1.0,
-                   viewport-fit=cover">
+      content="width=device-width,
+               initial-scale=1.0,
+               maximum-scale=1.0,
+               user-scalable=no,
+               viewport-fit=cover">
 
     <meta name="theme-color" content="#faf8f5">
 
@@ -18,8 +20,8 @@
 
     <title>Календарь воспоминаний</title>
 
-    <link rel="stylesheet" href="./style.css?v=5">
-    <link rel="stylesheet" href="./memory.css?v=6">
+    <link rel="stylesheet" href="./style.css?v=7">
+    <link rel="stylesheet" href="./memory.css?v=7">
 
 </head>
 
@@ -93,19 +95,6 @@
                     <p id="selected-month-year"></p>
 
                 </div>
-
-                <button id="change-scale"
-                        class="scale-button"
-                        type="button"
-                        aria-label="Изменить масштаб">
-
-                    <svg id="scale-icon"
-                         width="23"
-                         height="23"
-                         viewBox="0 0 24 24">
-                    </svg>
-
-                </button>
 
                 <button id="create-month-memory"
                         class="add-button"
@@ -193,9 +182,9 @@
                 Дата
             </label>
 
-            <input id="memory-date"
-                   class="memory-date"
-                   type="date">
+            <select id="memory-date"
+                    class="memory-date">
+            </select>
 
             <!-- Фотография -->
 
@@ -301,8 +290,8 @@
     </main>
 
     <script src="./db.js?v=6" defer></script>
-    <script src="./app.js?v=5" defer></script>
-    <script src="./memory.js?v=6" defer></script>
+    <script src="./app.js?v=7" defer></script>
+    <script src="./memory.js?v=7" defer></script>
 
 </body>
 </html>

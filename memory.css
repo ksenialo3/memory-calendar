@@ -269,3 +269,52 @@
     overflow: hidden;
     margin: 0;
 }
+/* Мягкое оформление формы воспоминания */
+
+.memory-date {
+    border-radius: 14px;
+    min-height: 52px;
+    padding: 14px 16px;
+}
+
+.memory-photo-area {
+    border-radius: 20px;
+}
+
+.photo-actions {
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.photo-actions button {
+    border-radius: 14px;
+    min-height: 48px;
+}
+
+.memory-text {
+    border-radius: 16px;
+    padding: 16px;
+    min-height: 160px;
+}
+
+.save-memory-button {
+    border-radius: 16px;
+    min-height: 54px;
+}
+
+.close-button {
+    border-radius: 50%;
+    background: #efebe6;
+}
+
+.latest-memory-empty {
+    border-radius: 16px;
+}
+
+.latest-memory-note {
+    border-radius: 16px;
+}
+
+.latest-memory-content img {
+    border-radius: 16px;
+}
