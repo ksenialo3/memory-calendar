@@ -22,10 +22,6 @@ const monthNames = [
     "Декабрь"
 ];
 
-const weekDays = [
-    "П", "В", "С", "Ч", "П", "С", "В"
-];
-
 // =========================
 // Элементы интерфейса
 // =========================
@@ -37,6 +33,72 @@ const yearTitle = document.getElementById(
 const yearCalendar = document.getElementById(
     "year-calendar"
 );
+
+const yearScreen = document.getElementById(
+    "year-screen"
+);
+
+const monthScreen = document.getElementById(
+    "month-screen"
+);
+
+const monthPhotoGrid = document.getElementById(
+    "month-photo-grid"
+);
+
+const monthWeekdays = document.getElementById(
+    "month-weekdays"
+);
+
+const selectedMonthName = document.getElementById(
+    "selected-month-name"
+);
+
+const selectedMonthYear = document.getElementById(
+    "selected-month-year"
+);
+
+const monthCounter = document.getElementById(
+    "month-counter"
+);
+
+const backToYear = document.getElementById(
+    "back-to-year"
+);
+
+const changeScaleButton = document.getElementById(
+    "change-scale"
+);
+
+const scaleIcon = document.getElementById(
+    "scale-icon"
+);
+
+const gestureArea = document.getElementById(
+    "month-gesture-area"
+);
+
+const latestMemory = document.getElementById(
+    "latest-memory"
+);
+
+const latestMemoryContent = document.getElementById(
+    "latest-memory-content"
+);
+
+// =========================
+// Состояние приложения
+// =========================
+
+let selectedMonth = today.getMonth();
+
+let selectedYear = currentYear;
+
+// Доступные масштабы
+
+const scaleLevels = [7, 5, 3];
+
+let scaleIndex = 0;
 
 // =========================
 // Формирование даты
@@ -60,26 +122,23 @@ const todayKey = getDateKey(
 );
 
 // =========================
-// Формирование календаря
+// Годовой календарь
 // =========================
 
 function renderYear(year) {
 
     yearTitle.textContent = year;
+
     yearCalendar.innerHTML = "";
 
     for (let month = 0; month < 12; month++) {
 
-        const monthElement = createMonth(year, month);
-
-        yearCalendar.appendChild(monthElement);
+        yearCalendar.appendChild(
+            createMonth(year, month)
+        );
 
     }
 }
-
-// =========================
-// Формирование месяца
-// =========================
 
 function createMonth(year, month) {
 
@@ -99,13 +158,10 @@ function createMonth(year, month) {
 
     grid.className = "month-grid";
 
-    // Первый день месяца
-
     const firstDay = new Date(year, month, 1);
 
-    const startOffset = (firstDay.getDay() + 6) % 7;
-
-    // Количество дней в месяце
+    const startOffset =
+        (firstDay.getDay() + 6) % 7;
 
     const daysInMonth = new Date(
         year,
@@ -113,7 +169,7 @@ function createMonth(year, month) {
         0
     ).getDate();
 
-    // Пустые ячейки перед началом месяца
+    // Пустые ячейки
 
     for (let i = 0; i < startOffset; i++) {
 
@@ -137,15 +193,11 @@ function createMonth(year, month) {
         element.textContent = day;
         element.dataset.date = dateKey;
 
-        // Сегодняшний день
-
         if (dateKey === todayKey) {
 
             element.classList.add("today");
 
         }
-
-        // Будущие дни
 
         if (dateKey > todayKey) {
 
@@ -163,53 +215,6 @@ function createMonth(year, month) {
 }
 
 // =========================
-// Запуск приложения
-// =========================
-
-renderYear(currentYear);
-
-
-// =========================
-// Экран отдельного месяца
-// =========================
-
-const yearScreen = document.getElementById(
-    "year-screen"
-);
-
-const monthScreen = document.getElementById(
-    "month-screen"
-);
-
-const monthPhotoGrid = document.getElementById(
-    "month-photo-grid"
-);
-
-const selectedMonthName = document.getElementById(
-    "selected-month-name"
-);
-
-const selectedMonthYear = document.getElementById(
-    "selected-month-year"
-);
-
-const monthCounter = document.getElementById(
-    "month-counter"
-);
-
-const backToYear = document.getElementById(
-    "back-to-year"
-);
-
-// =========================
-// Выбранный месяц и год
-// =========================
-
-let selectedMonth = today.getMonth();
-
-let selectedYear = currentYear;
-
-// =========================
 // Открытие месяца
 // =========================
 
@@ -218,10 +223,15 @@ function openMonth(year, month) {
     selectedYear = year;
     selectedMonth = month;
 
-    renderPhotoMonth(year, month);
+    // При входе из годового календаря
+    // устанавливаем стандартный масштаб
+
+    scaleIndex = 0;
 
     yearScreen.hidden = true;
     monthScreen.hidden = false;
+
+    renderPhotoMonth(year, month);
 
     window.scrollTo(0, 0);
 
@@ -264,15 +274,28 @@ yearCalendar.addEventListener("click", (event) => {
 
 function renderPhotoMonth(year, month) {
 
+    const columns = scaleLevels[scaleIndex];
+
     selectedMonthName.textContent = monthNames[month];
 
     selectedMonthYear.textContent = year;
 
     monthPhotoGrid.innerHTML = "";
 
+    monthPhotoGrid.style.setProperty(
+        "--columns",
+        columns
+    );
+
+    // Дни недели показываем
+    // только в стандартном масштабе
+
+    monthWeekdays.hidden = columns !== 7;
+
     const firstDay = new Date(year, month, 1);
 
-    const startOffset = (firstDay.getDay() + 6) % 7;
+    const startOffset =
+        (firstDay.getDay() + 6) % 7;
 
     const daysInMonth = new Date(
         year,
@@ -280,19 +303,24 @@ function renderPhotoMonth(year, month) {
         0
     ).getDate();
 
-    // Пустые ячейки перед первым числом
+    // Пустые ячейки нужны
+    // только для обычного календаря
 
-    for (let i = 0; i < startOffset; i++) {
+    if (columns === 7) {
 
-        const empty = document.createElement("div");
+        for (let i = 0; i < startOffset; i++) {
 
-        empty.className = "photo-day empty";
+            const empty = document.createElement("div");
 
-        monthPhotoGrid.appendChild(empty);
+            empty.className = "photo-day empty";
+
+            monthPhotoGrid.appendChild(empty);
+
+        }
 
     }
 
-    // Ячейки календаря
+    // Дни месяца
 
     for (let day = 1; day <= daysInMonth; day++) {
 
@@ -301,22 +329,22 @@ function renderPhotoMonth(year, month) {
         const cell = document.createElement("button");
 
         cell.type = "button";
-
         cell.className = "photo-day";
-
         cell.dataset.date = dateKey;
 
         cell.setAttribute(
             "aria-label",
-            `${day} ${monthNames[month]}, ${year}`
+            new Date(year, month, day)
+                .toLocaleDateString("ru-RU", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                })
         );
-
-        // Число внутри ячейки
 
         const number = document.createElement("span");
 
         number.className = "photo-day-number";
-
         number.textContent = day;
 
         cell.appendChild(number);
@@ -334,7 +362,6 @@ function renderPhotoMonth(year, month) {
         if (dateKey > todayKey) {
 
             cell.classList.add("future");
-
             cell.disabled = true;
 
         }
@@ -343,9 +370,494 @@ function renderPhotoMonth(year, month) {
 
     }
 
-    // Счётчик воспоминаний
-
     monthCounter.textContent =
         `0 из ${daysInMonth} воспоминаний`;
 
+    updateScaleIcon();
+
+    renderLatestMemory();
+
 }
+
+// =========================
+// Изменение масштаба
+// =========================
+
+function setScale(newIndex) {
+
+    const safeIndex = Math.max(
+        0,
+        Math.min(scaleLevels.length - 1, newIndex)
+    );
+
+    if (safeIndex === scaleIndex) return;
+
+    // Запоминаем положение экрана
+
+    const oldScroll = window.scrollY;
+
+    scaleIndex = safeIndex;
+
+    renderPhotoMonth(
+        selectedYear,
+        selectedMonth
+    );
+
+    window.scrollTo(0, oldScroll);
+
+    animateGrid();
+
+}
+
+// =========================
+// Анимация фотосетки
+// =========================
+
+function animateGrid() {
+
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) return;
+
+    monthPhotoGrid.getAnimations()
+        .forEach(animation => animation.cancel());
+
+    monthPhotoGrid.animate(
+        [
+            {
+                opacity: 0.65,
+                transform: "scale(0.985)"
+            },
+            {
+                opacity: 1,
+                transform: "scale(1)"
+            }
+        ],
+        {
+            duration: 180,
+            easing: "ease-out"
+        }
+    );
+
+}
+
+// =========================
+// Кнопка масштаба
+// =========================
+
+changeScaleButton.addEventListener("click", () => {
+
+    const nextIndex =
+        (scaleIndex + 1) % scaleLevels.length;
+
+    setScale(nextIndex);
+
+});
+
+// =========================
+// Иконка масштаба
+// =========================
+
+function updateScaleIcon() {
+
+    scaleIcon.innerHTML = "";
+
+    const count = [4, 3, 2][scaleIndex];
+
+    const gap = 1.5;
+
+    const size = (
+        24 - (count - 1) * gap
+    ) / count;
+
+    for (let row = 0; row < count; row++) {
+
+        for (let col = 0; col < count; col++) {
+
+            const square = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "rect"
+            );
+
+            square.setAttribute(
+                "x",
+                col * (size + gap)
+            );
+
+            square.setAttribute(
+                "y",
+                row * (size + gap)
+            );
+
+            square.setAttribute("width", size);
+            square.setAttribute("height", size);
+            square.setAttribute("rx", "0.5");
+
+            square.setAttribute(
+                "fill",
+                "currentColor"
+            );
+
+            scaleIcon.appendChild(square);
+
+        }
+
+    }
+
+    changeScaleButton.setAttribute(
+        "aria-label",
+        `Масштаб: ${scaleLevels[scaleIndex]} столбцов. Изменить масштаб`
+    );
+
+}
+
+// =========================
+// Переключение месяцев
+// =========================
+
+function changeMonth(direction) {
+
+    const nextMonth = selectedMonth + direction;
+
+    // Пока работаем в пределах
+    // текущего календарного года
+
+    if (nextMonth < 0 || nextMonth > 11) return;
+
+    selectedMonth = nextMonth;
+
+    renderPhotoMonth(
+        selectedYear,
+        selectedMonth
+    );
+
+    window.scrollTo(0, 0);
+
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) return;
+
+    monthPhotoGrid.getAnimations()
+        .forEach(animation => animation.cancel());
+
+    monthPhotoGrid.animate(
+        [
+            {
+                opacity: 0.4,
+                transform: `translateX(${direction * 20}px)`
+            },
+            {
+                opacity: 1,
+                transform: "translateX(0)"
+            }
+        ],
+        {
+            duration: 200,
+            easing: "ease-out"
+        }
+    );
+
+}
+
+// =========================
+// Управление касаниями
+// =========================
+
+let gesture = null;
+
+let suppressClickUntil = 0;
+
+function getTouchDistance(touches) {
+
+    const first = touches[0];
+    const second = touches[1];
+
+    return Math.hypot(
+        second.clientX - first.clientX,
+        second.clientY - first.clientY
+    );
+
+}
+
+// =========================
+// Начало касания
+// =========================
+
+gestureArea.addEventListener(
+    "touchstart",
+    (event) => {
+
+        if (event.touches.length === 2) {
+
+            gesture = {
+                type: "pinch",
+                distance: getTouchDistance(
+                    event.touches
+                ),
+                changed: false
+            };
+
+            if (event.cancelable) {
+
+                event.preventDefault();
+
+            }
+
+            return;
+
+        }
+
+        if (event.touches.length === 1) {
+
+            gesture = {
+                type: "swipe",
+                x: event.touches[0].clientX,
+                y: event.touches[0].clientY
+            };
+
+        } else {
+
+            gesture = null;
+
+        }
+
+    },
+    { passive: false }
+);
+
+// =========================
+// Движение пальцев
+// =========================
+
+gestureArea.addEventListener(
+    "touchmove",
+    (event) => {
+
+        if (!gesture) return;
+
+        // Масштабирование двумя пальцами
+
+        if (gesture.type === "pinch") {
+
+            if (event.cancelable) {
+
+                event.preventDefault();
+
+            }
+
+            if (
+                event.touches.length !== 2 ||
+                gesture.changed
+            ) return;
+
+            const distance = getTouchDistance(
+                event.touches
+            );
+
+            const ratio =
+                distance / gesture.distance;
+
+            // Разведение пальцев
+
+            if (ratio > 1.25) {
+
+                gesture.changed = true;
+
+                setScale(scaleIndex + 1);
+
+            }
+
+            // Сведение пальцев
+
+            else if (ratio < 0.8) {
+
+                gesture.changed = true;
+
+                setScale(scaleIndex - 1);
+
+            }
+
+            return;
+
+        }
+
+        // Горизонтальное смахивание
+
+        if (
+            gesture.type === "swipe" &&
+            event.touches.length === 1
+        ) {
+
+            const dx =
+                event.touches[0].clientX - gesture.x;
+
+            const dy =
+                event.touches[0].clientY - gesture.y;
+
+            if (
+                Math.abs(dx) > 15 &&
+                Math.abs(dx) > Math.abs(dy) * 1.5
+            ) {
+
+                if (event.cancelable) {
+
+                    event.preventDefault();
+
+                }
+
+            }
+
+        }
+
+    },
+    { passive: false }
+);
+
+// =========================
+// Завершение касания
+// =========================
+
+gestureArea.addEventListener(
+    "touchend",
+    (event) => {
+
+        if (!gesture) return;
+
+        if (gesture.type === "pinch") {
+
+            suppressClickUntil =
+                Date.now() + 350;
+
+            if (event.touches.length === 0) {
+
+                gesture = null;
+
+            }
+
+            return;
+
+        }
+
+        if (
+            gesture.type === "swipe" &&
+            event.touches.length === 0
+        ) {
+
+            const touch = event.changedTouches[0];
+
+            const dx = touch.clientX - gesture.x;
+
+            const dy = touch.clientY - gesture.y;
+
+            // Смахивание должно быть
+            // преимущественно горизонтальным
+
+            if (
+                Math.abs(dx) > 65 &&
+                Math.abs(dx) > Math.abs(dy) * 1.5
+            ) {
+
+                suppressClickUntil =
+                    Date.now() + 350;
+
+                if (dx < 0) {
+
+                    changeMonth(1);
+
+                } else {
+
+                    changeMonth(-1);
+
+                }
+
+            }
+
+            gesture = null;
+
+        }
+
+    }
+);
+
+// =========================
+// Отмена касания
+// =========================
+
+gestureArea.addEventListener(
+    "touchcancel",
+    () => {
+
+        gesture = null;
+
+        suppressClickUntil =
+            Date.now() + 350;
+
+    }
+);
+
+// =========================
+// Защита от случайного нажатия
+// после масштабирования
+// =========================
+
+gestureArea.addEventListener(
+    "click",
+    (event) => {
+
+        if (Date.now() < suppressClickUntil) {
+
+            event.preventDefault();
+
+            event.stopImmediatePropagation();
+
+        }
+
+    },
+    true
+);
+
+// =========================
+// Последнее воспоминание
+// =========================
+
+function renderLatestMemory() {
+
+    const columns = scaleLevels[scaleIndex];
+
+    const firstDate = getDateKey(
+        selectedYear,
+        selectedMonth,
+        1
+    );
+
+    const isFutureMonth = firstDate > todayKey;
+
+    // Скрываем блок при увеличении
+    // и в будущих месяцах
+
+    latestMemory.hidden =
+        columns !== 7 || isFutureMonth;
+
+    if (latestMemory.hidden) return;
+
+    // Временное состояние.
+    // Позже подключим базу данных.
+
+    latestMemoryContent.innerHTML = `
+        <div class="latest-memory-empty">
+            Здесь появится последнее
+            воспоминание месяца.
+        </div>
+    `;
+
+}
+
+// =========================
+// Запуск приложения
+// =========================
+
+renderYear(currentYear);

@@ -17,8 +17,7 @@
 
     <title>Календарь воспоминаний</title>
 
-    <link rel="stylesheet" href="./style.css?v=4">
-
+    <link rel="stylesheet" href="./style.css?v=5">
 </head>
 
 <body>
@@ -92,6 +91,21 @@
 
                 </div>
 
+                <!-- Переключение масштаба -->
+
+                <button id="change-scale"
+                        class="scale-button"
+                        type="button"
+                        aria-label="Изменить масштаб">
+
+                    <svg id="scale-icon"
+                         width="23"
+                         height="23"
+                         viewBox="0 0 24 24">
+                    </svg>
+
+                </button>
+
                 <button id="create-month-memory"
                         class="add-button"
                         type="button"
@@ -101,31 +115,54 @@
 
             </header>
 
-            <div class="month-weekdays">
+            <!-- Область жестов -->
 
-                <span>Пн</span>
-                <span>Вт</span>
-                <span>Ср</span>
-                <span>Чт</span>
-                <span>Пт</span>
-                <span>Сб</span>
-                <span>Вс</span>
+            <div id="month-gesture-area">
+
+                <div id="month-weekdays"
+                     class="month-weekdays">
+
+                    <span>Пн</span>
+                    <span>Вт</span>
+                    <span>Ср</span>
+                    <span>Чт</span>
+                    <span>Пт</span>
+                    <span>Сб</span>
+                    <span>Вс</span>
+
+                </div>
+
+                <div id="month-photo-grid"
+                     class="month-photo-grid">
+                </div>
 
             </div>
 
-            <div id="month-photo-grid"
-                 class="month-photo-grid">
-            </div>
+            <!-- Счётчик -->
 
             <p id="month-counter"
                class="month-counter">
             </p>
 
+            <!-- Последнее воспоминание -->
+
+            <section id="latest-memory"
+                     class="latest-memory"
+                     hidden>
+
+                <h2>Последнее воспоминание</h2>
+
+                <div id="latest-memory-content"
+                     class="latest-memory-content">
+                </div>
+
+            </section>
+
         </section>
 
     </main>
 
-    <script src="./app.js?v=4" defer></script>
+    <script src="./app.js?v=5" defer></script>
 
 </body>
 </html>

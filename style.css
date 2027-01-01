@@ -9,6 +9,7 @@
     --muted: #a49e96;
     --accent: #747e68;
     --future: #d4d0ca;
+    --line: #faf8f5;
 }
 
 /* =========================
@@ -53,7 +54,6 @@ select {
 
 button {
     cursor: pointer;
-    touch-action: manipulation;
 }
 
 button,
@@ -203,7 +203,9 @@ h2 {
 }
 
 .day.today {
-    box-shadow: inset 0 0 0 1px var(--accent);
+    box-shadow:
+        inset 0 0 0 1px var(--accent);
+
     color: var(--accent);
     font-weight: 700;
 }
@@ -225,11 +227,12 @@ h2 {
     display: flex;
     align-items: center;
 
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 28px;
 }
 
-.back-button {
+.back-button,
+.scale-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -240,10 +243,19 @@ h2 {
     height: 44px;
 
     padding: 0;
-
     border: none;
+
     background: transparent;
     color: var(--text);
+}
+
+.scale-button {
+    width: 36px;
+    color: var(--accent);
+}
+
+.scale-button:active {
+    transform: scale(0.9);
 }
 
 .month-heading {
@@ -254,7 +266,7 @@ h2 {
 .month-heading h1 {
     margin: 0;
 
-    font-size: 30px;
+    font-size: clamp(22px, 7vw, 30px);
     font-weight: 600;
     letter-spacing: -1px;
     line-height: 1.1;
@@ -268,6 +280,21 @@ h2 {
 }
 
 /* =========================
+   Область управления жестами
+========================= */
+
+#month-gesture-area {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+#month-gesture-area * {
+    touch-action: pan-y;
+}
+
+/* =========================
    Дни недели
 ========================= */
 
@@ -277,28 +304,34 @@ h2 {
     grid-template-columns:
         repeat(7, minmax(0, 1fr));
 
-    gap: 4px;
     margin-bottom: 8px;
 }
 
 .month-weekdays span {
     text-align: center;
+
     font-size: 11px;
     color: var(--muted);
 }
 
 /* =========================
-   Фотокалендарь месяца
+   Масштабируемая фотосетка
 ========================= */
 
 .month-photo-grid {
+    --columns: 7;
+
     display: grid;
 
     grid-template-columns:
-        repeat(7, minmax(0, 1fr));
+        repeat(var(--columns), minmax(0, 1fr));
 
-    gap: 4px;
+    gap: 0;
 }
+
+/* =========================
+   Ячейки фотокалендаря
+========================= */
 
 .photo-day {
     position: relative;
@@ -311,16 +344,14 @@ h2 {
 
     padding: 0;
 
-    border: none;
-    border-radius: 5px;
+    border: 0.5px solid var(--line);
+    border-radius: 0;
 
     background: #e9e5df;
     overflow: hidden;
 
     cursor: pointer;
 }
-
-/* Фотография */
 
 .photo-day img {
     position: absolute;
@@ -330,6 +361,9 @@ h2 {
     height: 100%;
 
     object-fit: cover;
+
+    pointer-events: none;
+    -webkit-user-drag: none;
 }
 
 /* Число внутри ячейки */
@@ -357,8 +391,6 @@ h2 {
     text-shadow:
         0 1px 4px rgba(0, 0, 0, 0.8);
 }
-
-/* Затемнение фотографии */
 
 .photo-day.has-memory::after {
     content: "";
@@ -397,13 +429,13 @@ h2 {
 
 .photo-day.empty {
     background: transparent;
+    border-color: transparent;
+
     pointer-events: none;
 }
 
-/* Нажатие */
-
 .photo-day:not(:disabled):active {
-    transform: scale(0.95);
+    opacity: 0.8;
 }
 
 /* =========================
@@ -415,6 +447,70 @@ h2 {
 
     text-align: center;
     font-size: 12px;
+    color: var(--muted);
+}
+
+/* =========================
+   Последнее воспоминание
+========================= */
+
+.latest-memory {
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid #e5e0d9;
+}
+
+.latest-memory h2 {
+    margin-bottom: 14px;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.latest-memory-content {
+    width: 100%;
+}
+
+.latest-memory-content img {
+    display: block;
+
+    width: 100%;
+    aspect-ratio: 4 / 3;
+
+    object-fit: cover;
+}
+
+.latest-memory-date {
+    margin: 12px 0 5px;
+
+    font-size: 12px;
+    color: var(--text);
+}
+
+.latest-memory-text {
+    display: -webkit-box;
+
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+
+    margin: 0;
+
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.latest-memory-empty {
+    padding: 28px 16px;
+
+    background: #f0ede8;
+
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
     color: var(--muted);
 }
 
@@ -447,5 +543,4 @@ h2 {
     .month-title {
         margin-bottom: 4px;
     }
-
 }
