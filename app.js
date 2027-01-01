@@ -99,19 +99,6 @@ function createMonth(year, month) {
 
     grid.className = "month-grid";
 
-    // Названия дней недели
-
-    weekDays.forEach(weekDay => {
-
-        const element = document.createElement("div");
-
-        element.className = "weekday";
-        element.textContent = weekDay;
-
-        grid.appendChild(element);
-
-    });
-
     // Первый день месяца
 
     const firstDay = new Date(year, month, 1);
