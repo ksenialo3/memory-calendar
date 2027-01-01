@@ -1,4 +1,8 @@
 
+/* =========================
+   Основные переменные
+========================= */
+
 :root {
     --background: #faf8f5;
     --text: #302e2b;
@@ -7,54 +11,91 @@
     --future: #d4d0ca;
 }
 
+/* =========================
+   Общие настройки
+========================= */
+
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
 html {
     margin: 0;
     padding: 0;
+
     touch-action: manipulation;
     overscroll-behavior: none;
+
     -webkit-text-size-adjust: 100%;
 }
 
 body {
     margin: 0;
+
     background: var(--background);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont,
-                 Arial, sans-serif;
+
+    font-family: -apple-system,
+                 BlinkMacSystemFont,
+                 Arial,
+                 sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+    font-size: 16px;
 }
 
 button {
-    font-family: inherit;
     cursor: pointer;
     touch-action: manipulation;
 }
+
+button,
+h1,
+h2 {
+    margin: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =========================
+   Контейнер приложения
+========================= */
 
 .app {
     width: 100%;
     max-width: 480px;
     min-height: 100dvh;
+
     margin: 0 auto;
 }
 
 .screen {
     min-height: 100dvh;
+
     padding:
         calc(20px + env(safe-area-inset-top))
         14px
         calc(20px + env(safe-area-inset-bottom));
 }
 
-/* Заголовок */
+/* =========================
+   Заголовок года
+========================= */
 
 .year-header {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
+
     gap: 12px;
     margin-bottom: 25px;
 }
@@ -72,38 +113,53 @@ button {
 
 .subtitle {
     margin: 7px 0 0;
+
     font-size: 11px;
     color: var(--muted);
 }
 
-/* Кнопка добавления */
+/* =========================
+   Кнопка добавления
+========================= */
 
 .add-button {
-    flex-shrink: 0;
-    width: 50px;
-    height: 50px;
-    margin-top: 34px;
-    border: none;
-    border-radius: 50%;
-    background: var(--accent);
-    color: white;
-    font-size: 32px;
-    font-weight: 300;
-    line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 50px;
+    height: 50px;
+
+    padding: 0;
+    margin: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--accent);
+    color: white;
+
+    font-size: 32px;
+    font-weight: 300;
+    line-height: 1;
 }
 
 .add-button:active {
     transform: scale(0.94);
 }
 
-/* Календарь */
+/* =========================
+   Годовой календарь
+========================= */
 
 .year-calendar {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
     column-gap: 10px;
     row-gap: 19px;
 }
@@ -114,15 +170,19 @@ button {
 }
 
 .month-title {
+    margin: 0 0 6px;
+
     font-size: 11px;
     font-weight: 600;
-    margin: 0 0 6px;
     text-align: center;
 }
 
 .month-grid {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
     gap: 1px;
 }
 
@@ -130,8 +190,10 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
+
     width: 100%;
     aspect-ratio: 1;
+
     font-size: 8px;
     border-radius: 50%;
 }
@@ -155,15 +217,6 @@ button {
     pointer-events: none;
 }
 
-
-/* =========================
-   Переключение экранов
-========================= */
-
-.screen[hidden] {
-    display: none !important;
-}
-
 /* =========================
    Заголовок месяца
 ========================= */
@@ -171,6 +224,7 @@ button {
 .month-header {
     display: flex;
     align-items: center;
+
     gap: 12px;
     margin-bottom: 28px;
 }
@@ -186,6 +240,7 @@ button {
     height: 44px;
 
     padding: 0;
+
     border: none;
     background: transparent;
     color: var(--text);
@@ -198,6 +253,7 @@ button {
 
 .month-heading h1 {
     margin: 0;
+
     font-size: 30px;
     font-weight: 600;
     letter-spacing: -1px;
@@ -206,12 +262,9 @@ button {
 
 .month-heading p {
     margin: 5px 0 0;
+
     font-size: 13px;
     color: var(--muted);
-}
-
-.month-header .add-button {
-    margin-top: 0;
 }
 
 /* =========================
@@ -220,7 +273,10 @@ button {
 
 .month-weekdays {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
     gap: 4px;
     margin-bottom: 8px;
 }
@@ -237,18 +293,24 @@ button {
 
 .month-photo-grid {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    grid-template-columns:
+        repeat(7, minmax(0, 1fr));
+
     gap: 4px;
 }
 
 .photo-day {
     position: relative;
 
+    display: block;
+
     width: 100%;
     min-width: 0;
     aspect-ratio: 1;
 
     padding: 0;
+
     border: none;
     border-radius: 5px;
 
@@ -258,7 +320,7 @@ button {
     cursor: pointer;
 }
 
-/* Фотография внутри ячейки */
+/* Фотография */
 
 .photo-day img {
     position: absolute;
@@ -270,10 +332,11 @@ button {
     object-fit: cover;
 }
 
-/* Число в правом нижнем углу */
+/* Число внутри ячейки */
 
 .photo-day-number {
     position: absolute;
+
     right: 4px;
     bottom: 3px;
 
@@ -290,13 +353,16 @@ button {
 
 .photo-day.has-memory .photo-day-number {
     color: white;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+
+    text-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
-/* Затемнение нижней части фотографии */
+/* Затемнение фотографии */
 
 .photo-day.has-memory::after {
     content: "";
+
     position: absolute;
     inset: 0;
 
@@ -311,7 +377,8 @@ button {
 /* Сегодняшний день */
 
 .photo-day.today {
-    box-shadow: inset 0 0 0 1.5px var(--accent);
+    box-shadow:
+        inset 0 0 0 1.5px var(--accent);
 }
 
 /* Будущие дни */
@@ -319,6 +386,7 @@ button {
 .photo-day.future {
     background: #f0ede8;
     cursor: default;
+    opacity: 1;
 }
 
 .photo-day.future .photo-day-number {
@@ -332,7 +400,7 @@ button {
     pointer-events: none;
 }
 
-/* Нажатие на ячейку */
+/* Нажатие */
 
 .photo-day:not(:disabled):active {
     transform: scale(0.95);
@@ -344,7 +412,40 @@ button {
 
 .month-counter {
     margin: 24px 0 0;
+
     text-align: center;
     font-size: 12px;
     color: var(--muted);
+}
+
+/* =========================
+   Компактные экраны
+========================= */
+
+@media (max-height: 700px) {
+
+    #year-screen {
+        padding-top:
+            calc(12px + env(safe-area-inset-top));
+
+        padding-bottom:
+            calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .year-header {
+        margin-bottom: 16px;
+    }
+
+    .year-header h1 {
+        font-size: 38px;
+    }
+
+    .year-calendar {
+        row-gap: 10px;
+    }
+
+    .month-title {
+        margin-bottom: 4px;
+    }
+
 }

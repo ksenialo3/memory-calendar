@@ -12,14 +12,20 @@
 
     <meta name="theme-color" content="#faf8f5">
 
+    <meta name="apple-mobile-web-app-capable"
+          content="yes">
+
     <title>Календарь воспоминаний</title>
 
-    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./style.css?v=4">
+
 </head>
 
 <body>
 
     <main class="app">
+
+        <!-- Годовой календарь -->
 
         <section id="year-screen" class="screen">
 
@@ -50,76 +56,76 @@
 
         </section>
 
-<!-- Экран отдельного месяца -->
+        <!-- Календарь месяца -->
 
-<section id="month-screen"
-         class="screen"
-         hidden>
+        <section id="month-screen"
+                 class="screen"
+                 hidden>
 
-    <header class="month-header">
+            <header class="month-header">
 
-        <button id="back-to-year"
-                class="back-button"
-                type="button"
-                aria-label="Вернуться к году">
+                <button id="back-to-year"
+                        class="back-button"
+                        type="button"
+                        aria-label="Вернуться к году">
 
-            <svg width="24"
-                 height="24"
-                 viewBox="0 0 24 24"
-                 fill="none">
+                    <svg width="24"
+                         height="24"
+                         viewBox="0 0 24 24"
+                         fill="none">
 
-                <path d="M15 5L8 12L15 19"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"/>
+                        <path d="M15 5L8 12L15 19"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"/>
 
-            </svg>
+                    </svg>
 
-        </button>
+                </button>
 
-        <div class="month-heading">
+                <div class="month-heading">
 
-            <h1 id="selected-month-name"></h1>
+                    <h1 id="selected-month-name"></h1>
 
-            <p id="selected-month-year"></p>
+                    <p id="selected-month-year"></p>
 
-        </div>
+                </div>
 
-        <button id="create-month-memory"
-                class="add-button"
-                type="button"
-                aria-label="Создать воспоминание">
-            +
-        </button>
+                <button id="create-month-memory"
+                        class="add-button"
+                        type="button"
+                        aria-label="Создать воспоминание">
+                    +
+                </button>
 
-    </header>
+            </header>
 
-    <div class="month-weekdays">
+            <div class="month-weekdays">
 
-        <span>Пн</span>
-        <span>Вт</span>
-        <span>Ср</span>
-        <span>Чт</span>
-        <span>Пт</span>
-        <span>Сб</span>
-        <span>Вс</span>
+                <span>Пн</span>
+                <span>Вт</span>
+                <span>Ср</span>
+                <span>Чт</span>
+                <span>Пт</span>
+                <span>Сб</span>
+                <span>Вс</span>
 
-    </div>
+            </div>
 
-    <div id="month-photo-grid"
-         class="month-photo-grid">
-    </div>
+            <div id="month-photo-grid"
+                 class="month-photo-grid">
+            </div>
 
-    <p id="month-counter"
-       class="month-counter">
-    </p>
+            <p id="month-counter"
+               class="month-counter">
+            </p>
 
-</section>
+        </section>
 
     </main>
 
-    <script src="./app.js" defer></script>
+    <script src="./app.js?v=4" defer></script>
 
 </body>
 </html>
