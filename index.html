@@ -50,6 +50,73 @@
 
         </section>
 
+<!-- Экран отдельного месяца -->
+
+<section id="month-screen"
+         class="screen"
+         hidden>
+
+    <header class="month-header">
+
+        <button id="back-to-year"
+                class="back-button"
+                type="button"
+                aria-label="Вернуться к году">
+
+            <svg width="24"
+                 height="24"
+                 viewBox="0 0 24 24"
+                 fill="none">
+
+                <path d="M15 5L8 12L15 19"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"/>
+
+            </svg>
+
+        </button>
+
+        <div class="month-heading">
+
+            <h1 id="selected-month-name"></h1>
+
+            <p id="selected-month-year"></p>
+
+        </div>
+
+        <button id="create-month-memory"
+                class="add-button"
+                type="button"
+                aria-label="Создать воспоминание">
+            +
+        </button>
+
+    </header>
+
+    <div class="month-weekdays">
+
+        <span>Пн</span>
+        <span>Вт</span>
+        <span>Ср</span>
+        <span>Чт</span>
+        <span>Пт</span>
+        <span>Сб</span>
+        <span>Вс</span>
+
+    </div>
+
+    <div id="month-photo-grid"
+         class="month-photo-grid">
+    </div>
+
+    <p id="month-counter"
+       class="month-counter">
+    </p>
+
+</section>
+
     </main>
 
     <script src="./app.js" defer></script>

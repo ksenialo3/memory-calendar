@@ -167,3 +167,185 @@ function createMonth(year, month) {
 // =========================
 
 renderYear(currentYear);
+
+
+// =========================
+// Экран отдельного месяца
+// =========================
+
+const yearScreen = document.getElementById(
+    "year-screen"
+);
+
+const monthScreen = document.getElementById(
+    "month-screen"
+);
+
+const monthPhotoGrid = document.getElementById(
+    "month-photo-grid"
+);
+
+const selectedMonthName = document.getElementById(
+    "selected-month-name"
+);
+
+const selectedMonthYear = document.getElementById(
+    "selected-month-year"
+);
+
+const monthCounter = document.getElementById(
+    "month-counter"
+);
+
+const backToYear = document.getElementById(
+    "back-to-year"
+);
+
+// =========================
+// Выбранный месяц и год
+// =========================
+
+let selectedMonth = today.getMonth();
+
+let selectedYear = currentYear;
+
+// =========================
+// Открытие месяца
+// =========================
+
+function openMonth(year, month) {
+
+    selectedYear = year;
+    selectedMonth = month;
+
+    renderPhotoMonth(year, month);
+
+    yearScreen.hidden = true;
+    monthScreen.hidden = false;
+
+    window.scrollTo(0, 0);
+
+}
+
+// =========================
+// Возвращение к году
+// =========================
+
+function openYear() {
+
+    monthScreen.hidden = true;
+    yearScreen.hidden = false;
+
+    window.scrollTo(0, 0);
+
+}
+
+backToYear.addEventListener("click", openYear);
+
+// =========================
+// Нажатие на месяц
+// =========================
+
+yearCalendar.addEventListener("click", (event) => {
+
+    const monthElement = event.target.closest(".month");
+
+    if (!monthElement) return;
+
+    const month = Number(monthElement.dataset.month);
+
+    openMonth(currentYear, month);
+
+});
+
+// =========================
+// Формирование фотокалендаря
+// =========================
+
+function renderPhotoMonth(year, month) {
+
+    selectedMonthName.textContent = monthNames[month];
+
+    selectedMonthYear.textContent = year;
+
+    monthPhotoGrid.innerHTML = "";
+
+    const firstDay = new Date(year, month, 1);
+
+    const startOffset = (firstDay.getDay() + 6) % 7;
+
+    const daysInMonth = new Date(
+        year,
+        month + 1,
+        0
+    ).getDate();
+
+    // Пустые ячейки перед первым числом
+
+    for (let i = 0; i < startOffset; i++) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "photo-day empty";
+
+        monthPhotoGrid.appendChild(empty);
+
+    }
+
+    // Ячейки календаря
+
+    for (let day = 1; day <= daysInMonth; day++) {
+
+        const dateKey = getDateKey(year, month, day);
+
+        const cell = document.createElement("button");
+
+        cell.type = "button";
+
+        cell.className = "photo-day";
+
+        cell.dataset.date = dateKey;
+
+        cell.setAttribute(
+            "aria-label",
+            `${day} ${monthNames[month]}, ${year}`
+        );
+
+        // Число внутри ячейки
+
+        const number = document.createElement("span");
+
+        number.className = "photo-day-number";
+
+        number.textContent = day;
+
+        cell.appendChild(number);
+
+        // Сегодняшний день
+
+        if (dateKey === todayKey) {
+
+            cell.classList.add("today");
+
+        }
+
+        // Будущие дни
+
+        if (dateKey > todayKey) {
+
+            cell.classList.add("future");
+
+            cell.disabled = true;
+
+        }
+
+        monthPhotoGrid.appendChild(cell);
+
+    }
+
+    // Счётчик воспоминаний
+
+    monthCounter.textContent =
+        `0 из ${daysInMonth} воспоминаний`;
+
+}

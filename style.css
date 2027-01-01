@@ -154,3 +154,197 @@ button {
 .day.empty {
     pointer-events: none;
 }
+
+
+/* =========================
+   Переключение экранов
+========================= */
+
+.screen[hidden] {
+    display: none !important;
+}
+
+/* =========================
+   Заголовок месяца
+========================= */
+
+.month-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.back-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 44px;
+
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+}
+
+.month-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.month-heading h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    line-height: 1.1;
+}
+
+.month-heading p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.month-header .add-button {
+    margin-top: 0;
+}
+
+/* =========================
+   Дни недели
+========================= */
+
+.month-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.month-weekdays span {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* =========================
+   Фотокалендарь месяца
+========================= */
+
+.month-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.photo-day {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1;
+
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+
+    background: #e9e5df;
+    overflow: hidden;
+
+    cursor: pointer;
+}
+
+/* Фотография внутри ячейки */
+
+.photo-day img {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+/* Число в правом нижнем углу */
+
+.photo-day-number {
+    position: absolute;
+    right: 4px;
+    bottom: 3px;
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+
+    color: var(--text);
+
+    z-index: 1;
+}
+
+/* Число поверх фотографии */
+
+.photo-day.has-memory .photo-day-number {
+    color: white;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* Затемнение нижней части фотографии */
+
+.photo-day.has-memory::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        transparent 50%,
+        rgba(0, 0, 0, 0.35)
+    );
+
+    pointer-events: none;
+}
+
+/* Сегодняшний день */
+
+.photo-day.today {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* Будущие дни */
+
+.photo-day.future {
+    background: #f0ede8;
+    cursor: default;
+}
+
+.photo-day.future .photo-day-number {
+    color: var(--future);
+}
+
+/* Пустые ячейки */
+
+.photo-day.empty {
+    background: transparent;
+    pointer-events: none;
+}
+
+/* Нажатие на ячейку */
+
+.photo-day:not(:disabled):active {
+    transform: scale(0.95);
+}
+
+/* =========================
+   Счётчик воспоминаний
+========================= */
+
+.month-counter {
+    margin: 24px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+}
