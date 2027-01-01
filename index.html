@@ -22,6 +22,7 @@
 
     <link rel="stylesheet" href="./style.css?v=7">
     <link rel="stylesheet" href="./memory.css?v=7">
+    <link rel="stylesheet" href="./card.css?v=8">
 
 </head>
 
@@ -287,11 +288,197 @@
 
         </section>
 
+
+<!-- Просмотр воспоминания -->
+
+<section id="card-screen"
+         class="card-screen"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Просмотр воспоминания"
+         hidden>
+
+    <header class="card-header">
+
+        <!-- Меню слева -->
+
+        <button id="card-menu-button"
+                class="card-icon-button"
+                type="button"
+                aria-label="Действия"
+                aria-expanded="false">
+
+            <svg width="24"
+                 height="24"
+                 viewBox="0 0 24 24"
+                 fill="currentColor">
+
+                <circle cx="5" cy="12" r="1.7"/>
+                <circle cx="12" cy="12" r="1.7"/>
+                <circle cx="19" cy="12" r="1.7"/>
+
+            </svg>
+
+        </button>
+
+        <!-- Дата -->
+
+        <p id="card-date"
+           class="card-date">
+        </p>
+
+        <!-- Крестик справа -->
+
+        <button id="card-close"
+                class="card-icon-button"
+                type="button"
+                aria-label="Закрыть">
+
+            <svg width="24"
+                 height="24"
+                 viewBox="0 0 24 24"
+                 fill="none">
+
+                <path d="M6 6L18 18 M18 6L6 18"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"/>
+
+            </svg>
+
+        </button>
+
+        <!-- Выпадающее меню -->
+
+        <div id="card-menu"
+             class="card-menu"
+             hidden>
+
+            <button id="card-edit"
+                    type="button">
+
+                <svg width="19"
+                     height="19"
+                     viewBox="0 0 24 24"
+                     fill="none">
+
+                    <path d="M13 6L18 11
+                             M4 20L9 19L20 8
+                             L15 3L4 14Z"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linejoin="round"/>
+
+                </svg>
+
+                Редактировать
+
+            </button>
+
+            <button id="card-delete"
+                    class="card-delete-button"
+                    type="button">
+
+                <svg width="19"
+                     height="19"
+                     viewBox="0 0 24 24"
+                     fill="none">
+
+                    <path d="M4 6H20
+                             M9 6V3H15V6
+                             M6 6L7 21H17L18 6
+                             M10 10V17
+                             M14 10V17"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                </svg>
+
+                Удалить воспоминание
+
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- Карточка -->
+
+    <div class="card-stage">
+
+        <div id="memory-flip-card"
+             class="memory-flip-card">
+
+            <div class="memory-flip-inner">
+
+                <!-- Лицевая сторона -->
+
+                <div id="card-front"
+                     class="memory-card-face memory-card-front">
+
+                    <img id="card-photo"
+                         alt="Фотография воспоминания">
+
+                </div>
+
+                <!-- Обратная сторона -->
+
+                <div id="card-back"
+                     class="memory-card-face memory-card-back">
+
+                    <p id="card-note-date"
+                       class="card-note-date">
+                    </p>
+
+                    <div id="card-note"
+                         class="card-note">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Индикатор стороны -->
+
+    <footer id="card-footer"
+            class="card-footer">
+
+        <div class="card-pagination">
+
+            <button id="card-dot-front"
+                    class="card-dot active"
+                    type="button"
+                    aria-label="Показать фотографию">
+            </button>
+
+            <button id="card-dot-back"
+                    class="card-dot"
+                    type="button"
+                    aria-label="Показать текст">
+            </button>
+
+        </div>
+
+        <p id="card-hint"
+           class="card-hint">
+        </p>
+
+    </footer>
+
+</section>
+
     </main>
 
-    <script src="./db.js?v=6" defer></script>
+    <script src="./db.js?v=8" defer></script>
     <script src="./app.js?v=7" defer></script>
-    <script src="./memory.js?v=7" defer></script>
+    <script src="./memory.js?v=8" defer></script>
+    <script src="./card.js?v=8" defer></script>
 
 </body>
 </html>

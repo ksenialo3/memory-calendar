@@ -1,0 +1,416 @@
+
+/* =========================
+   Экран просмотра
+========================= */
+
+.card-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+
+    margin: 0 auto;
+
+    padding:
+        calc(16px + env(safe-area-inset-top))
+        16px
+        calc(20px + env(safe-area-inset-bottom));
+
+    background: var(--background);
+
+    overflow: hidden;
+    overscroll-behavior: contain;
+
+    touch-action: pan-y;
+}
+
+body.card-open {
+    overflow: hidden;
+}
+
+/* =========================
+   Заголовок карточки
+========================= */
+
+.card-header {
+    position: relative;
+    z-index: 5;
+
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.card-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #efebe6;
+    color: var(--text);
+}
+
+.card-icon-button:active {
+    transform: scale(0.94);
+}
+
+.card-date {
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* =========================
+   Меню действий
+========================= */
+
+.card-menu {
+    position: absolute;
+
+    top: 54px;
+    left: 0;
+
+    width: max-content;
+    max-width: 100%;
+
+    padding: 5px;
+
+    border: 1px solid #e8e3dc;
+    border-radius: 16px;
+
+    background: #fffdf9;
+
+    box-shadow:
+        0 8px 30px rgba(48, 46, 43, 0.1);
+
+    animation: card-menu-appear 150ms ease-out;
+}
+
+.card-menu button {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    width: 100%;
+    min-height: 48px;
+
+    padding: 12px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: transparent;
+    color: var(--text);
+
+    text-align: left;
+    font-size: 14px;
+}
+
+.card-menu button + button {
+    border-top: 1px solid #efebe6;
+}
+
+.card-menu button:active {
+    background: #f0ede8;
+}
+
+.card-menu .card-delete-button {
+    color: #a64b45;
+}
+
+@keyframes card-menu-appear {
+
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+/* =========================
+   Область карточки
+========================= */
+
+.card-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+    min-height: 0;
+
+    perspective: 1400px;
+}
+
+/* =========================
+   Переворачивающаяся карточка
+========================= */
+
+.memory-flip-card {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    max-height: 680px;
+
+    perspective: 1400px;
+
+    touch-action: pan-y;
+}
+
+.memory-flip-inner {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+
+    transition:
+        transform 550ms cubic-bezier(
+            0.22, 0.61, 0.36, 1
+        );
+}
+
+.memory-flip-card.flipped
+.memory-flip-inner {
+    transform: rotateY(180deg);
+}
+
+.memory-flip-card.no-transition
+.memory-flip-inner {
+    transition: none;
+}
+
+/* =========================
+   Стороны карточки
+========================= */
+
+.memory-card-face {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 22px;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+
+    overflow: hidden;
+}
+
+.memory-card-front {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #e9e5df;
+
+    transform: rotateY(0deg);
+}
+
+.memory-card-front img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+/* =========================
+   Текстовая сторона
+========================= */
+
+.memory-card-back {
+    display: flex;
+    flex-direction: column;
+
+    padding: 26px;
+
+    background: #efebe6;
+
+    transform: rotateY(180deg);
+}
+
+.card-note-date {
+    flex-shrink: 0;
+
+    margin: 0 0 24px;
+
+    color: var(--accent);
+
+    font-size: 21px;
+    font-weight: 500;
+}
+
+.card-note {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    color: var(--text);
+
+    font-size: 17px;
+    line-height: 1.75;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    touch-action: pan-y;
+
+    -webkit-overflow-scrolling: touch;
+}
+
+/* =========================
+   Воспоминание без фотографии
+========================= */
+
+.memory-flip-card.text-only
+.memory-flip-inner {
+    transform: none;
+    transition: none;
+}
+
+.memory-flip-card.text-only
+.memory-card-front {
+    display: none;
+}
+
+.memory-flip-card.text-only
+.memory-card-back {
+    transform: none;
+}
+
+/* =========================
+   Нижняя часть экрана
+========================= */
+
+.card-footer {
+    flex-shrink: 0;
+
+    padding-top: 20px;
+
+    text-align: center;
+}
+
+.card-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-dot {
+    position: relative;
+
+    width: 24px;
+    height: 24px;
+
+    padding: 0;
+
+    border: none;
+
+    background: transparent;
+}
+
+.card-dot::after {
+    content: "";
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #d4d0ca;
+
+    transform: translate(-50%, -50%);
+}
+
+.card-dot.active::after {
+    background: var(--accent);
+}
+
+.card-hint {
+    margin: 5px 0 0;
+
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* =========================
+   Компактные экраны
+========================= */
+
+@media (max-height: 650px) {
+
+    .card-header {
+        margin-bottom: 12px;
+    }
+
+    .memory-card-back {
+        padding: 20px;
+    }
+
+    .card-footer {
+        padding-top: 12px;
+    }
+
+    .card-note {
+        font-size: 16px;
+    }
+
+}
+
+/* =========================
+   Уменьшенная анимация
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .memory-flip-inner {
+        transition: none;
+    }
+
+    .card-menu {
+        animation: none;
+    }
+
+}

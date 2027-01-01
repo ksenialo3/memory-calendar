@@ -98,9 +98,39 @@ const memoryDB = (() => {
 
     }
 
-    return {
-        getAll,
-        save
-    };
+// Удаление воспоминания
+
+async function remove(date) {
+
+    const db = await open();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(
+            STORE_NAME,
+            "readwrite"
+        );
+
+        transaction
+            .objectStore(STORE_NAME)
+            .delete(date);
+
+        transaction.oncomplete = () => resolve();
+
+        transaction.onerror = () =>
+            reject(transaction.error);
+
+        transaction.onabort = () =>
+            reject(transaction.error);
+
+    });
+
+}
+
+return {
+    getAll,
+    save,
+    remove
+};
 
 })();

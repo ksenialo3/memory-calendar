@@ -312,7 +312,17 @@ monthPhotoGrid.addEventListener("click", (event) => {
 
     if (!cell || !cell.dataset.date || cell.disabled) return;
 
-    openMemoryEditor(cell.dataset.date);
+    const date = cell.dataset.date;
+
+    if (memories.has(date)) {
+
+        openMemoryCard(date);
+
+    } else {
+
+        openMemoryEditor(date);
+
+    }
 
 });
 
@@ -879,9 +889,9 @@ renderLatestMemory = function () {
 
     latestMemoryContent.onclick = () => {
 
-        openMemoryEditor(memory.date);
+    openMemoryCard(memory.date);
 
-    };
+};
 
 };
 
