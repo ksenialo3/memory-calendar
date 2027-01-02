@@ -711,6 +711,9 @@ async function saveMemory() {
 
     } catch (error) {
 
+
+    console.error("Ошибка сохранения:", error);
+
         savingMemory = false;
 
         memoryDate.disabled = false;
@@ -728,9 +731,11 @@ async function saveMemory() {
         } else {
 
             showMemoryError(
-                "Не удалось сохранить воспоминание. " +
-                "Попробуй ещё раз."
-            );
+    "Ошибка сохранения: " +
+    (error?.name || "") +
+    " — " +
+    (error?.message || "Неизвестная ошибка")
+);
 
         }
 
