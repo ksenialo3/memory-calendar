@@ -694,9 +694,23 @@ async function saveMemory() {
 
     showMemoryError("");
 
-    try {
+try {
 
-        if (movingMemory) {
+    if (memory.photo) {
+
+        const photoBuffer =
+            await memory.photo.arrayBuffer();
+
+        memory.photo = new Blob(
+            [photoBuffer],
+            {
+                type: memory.photo.type || "image/jpeg"
+            }
+        );
+
+    }
+
+    if (movingMemory) {
 
             await memoryDB.move(
                 originalDate,
@@ -775,7 +789,9 @@ async function saveMemory() {
 
     // Обновляем сохранённые данные
 
-    memories.set(date, memory);
+memories.set(date, {
+    ...memory
+});
 
     savingMemory = false;
 
