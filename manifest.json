@@ -1,0 +1,15 @@
+
+{
+    "id": "./",
+    "name": "Attimi",
+    "short_name": "Attimi",
+    "description": "Календарь личных воспоминаний",
+    "lang": "ru",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#faf8f5",
+    "theme_color": "#faf8f5",
+    "prefer_related_applications": false
+}
