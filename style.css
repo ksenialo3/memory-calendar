@@ -870,52 +870,6 @@ body {
 
 }
 
-/* Карточки воспоминаний */
-
-.card-screen {
-
-    background: var(--background);
-
-}
-
-.memory-card-front {
-
-    background: var(--surface-soft);
-
-}
-
-.memory-card-back {
-
-    background: var(--surface-solid);
-    color: var(--text);
-
-}
-
-.card-note-date {
-
-    color: var(--accent-ink);
-
-}
-
-.card-menu {
-
-    background: var(--surface-solid);
-    border-color: var(--border);
-
-}
-
-.card-menu button {
-
-    color: var(--text);
-
-}
-
-.card-menu .card-delete-button {
-
-    color: var(--danger);
-
-}
-
 /* Уменьшение движения */
 
 @media (prefers-reduced-motion: reduce) {

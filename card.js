@@ -60,6 +60,7 @@ let cardSlideAnimation = null;
    Размер карточки по фотографии
 ========================= */
 
+
 function updateCardDimensions() {
 
     const stage = flipCard.parentElement;
@@ -81,13 +82,12 @@ function updateCardDimensions() {
     let width = availableWidth;
     let height = maxHeight;
 
-    const showPhoto =
-        !cardIsFlipped &&
+    const hasPhoto =
         !flipCard.classList.contains("text-only") &&
         cardPhoto.naturalWidth > 0 &&
         cardPhoto.naturalHeight > 0;
 
-    if (showPhoto) {
+    if (hasPhoto) {
 
         const ratio =
             cardPhoto.naturalWidth /
@@ -100,33 +100,20 @@ function updateCardDimensions() {
 
         width = photoWidth + frame;
 
-        height =
-            photoWidth / ratio + frame;
+        height = photoWidth / ratio + frame;
 
     }
 
     flipCard.style.width = `${width}px`;
     flipCard.style.height = `${height}px`;
 
+    flipCard.classList.toggle(
+        "compact-card",
+        height < 360 || width < 240
+    );
+
 }
 
-cardPhoto.addEventListener(
-    "load",
-    updateCardDimensions
-);
-
-window.addEventListener(
-    "resize",
-    updateCardDimensions
-);
-
-const cardSizeObserver = new ResizeObserver(
-    updateCardDimensions
-);
-
-cardSizeObserver.observe(
-    flipCard.parentElement
-);
 
 // =========================
 // Открытие воспоминания
@@ -254,6 +241,7 @@ cardSwipeHint.hidden = !canSwipe;
     monthScreen.inert = true;
 
     updateCardSide();
+    updateCardDimensions();
 
     // Применяем начальное состояние
     // без анимации переворачивания
@@ -336,7 +324,7 @@ if (
 
 }
 
-function updateCardSide() { updateCardDimensions();
+function updateCardSide() { 
 
     flipCard.classList.toggle(
         "flipped",
