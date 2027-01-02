@@ -285,7 +285,7 @@ function loadMemoryDraft(date) {
     initialPhoto = selectedPhoto;
 
     memoryHeading.textContent = existing
-        ? "Редактировать воспоминание"
+        ? "Твой момент"
         : "Новое воспоминание";
 
     cameraInput.value = "";

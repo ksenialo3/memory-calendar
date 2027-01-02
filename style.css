@@ -801,60 +801,6 @@ body {
 
 }
 
-/* Базовое оформление редактора */
-
-.memory-date,
-.memory-text,
-.photo-actions button {
-
-    background: var(--surface-solid);
-    color: var(--text);
-
-    border-color: var(--border);
-
-}
-
-.memory-photo-area {
-
-    background: var(--surface-soft);
-    border-color: var(--border);
-
-}
-
-.photo-placeholder,
-.memory-label,
-.memory-subtitle {
-
-    color: var(--muted);
-
-}
-
-.memory-text::placeholder {
-
-    color: var(--muted);
-
-}
-
-.save-text-button {
-
-    color: var(--accent-ink);
-
-}
-
-.close-button,
-.card-icon-button {
-
-    background: var(--surface);
-    color: var(--text);
-
-}
-
-.memory-error {
-
-    color: var(--danger);
-
-}
-
 /* Воспоминания без фотографии */
 
 .photo-day.text-only {
