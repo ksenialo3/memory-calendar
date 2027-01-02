@@ -1404,43 +1404,139 @@ body {
 
 }
 
+
 /* =========================
-   Временная геометрия месяца
+   Заголовок месяца
 ========================= */
 
 .month-header {
 
+    display: block;
+
     position: static;
 
-    min-height:
-        calc(46px + var(--anchor-size));
+    min-height: 0;
 
-    align-items: flex-end;
+    padding: 0 6px;
 
-    padding-right:
-        calc(var(--anchor-size) + 16px);
-
-    margin-bottom: 28px;
+    margin-bottom: 26px;
 
 }
+
+/* Навигация */
+
+.month-navigation {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    height: 42px;
+
+    margin-bottom: 4px;
+
+}
+
+.month-navigation .back-button {
+
+    width: 34px;
+    height: 34px;
+
+    margin: 0;
+
+    border-radius: 50%;
+
+    border: 0.5px solid var(--glass-border);
+
+    background: var(--glass);
+
+    color: var(--text);
+
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+
+    transition: transform 200ms ease;
+
+}
+
+.month-navigation .back-button:active {
+
+    transform: scale(0.9);
+
+}
+
+#selected-month-year {
+
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 500;
+
+    color: var(--text);
+
+}
+
+/* Название месяца */
 
 .month-heading {
 
+    display: block;
+
+    min-height: 0;
+
+}
+
+.month-heading h1 {
+
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    align-items: center;
 
-    min-height: var(--anchor-size);
+    height: var(--anchor-size);
+
+    padding-right:
+        calc(var(--anchor-size) + 12px);
+
+    font-size: clamp(30px, 9.5vw, 46px);
+
+    font-weight: 600;
+    letter-spacing: -1.8px;
+    line-height: 1;
 
 }
 
-.month-header .back-button {
+.month-heading .month-subtitle {
 
-    align-self: flex-end;
+    margin: 14px 0 0;
 
-    margin-bottom: 7px;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: var(--text);
+
+    opacity: 0.8;
 
 }
+
+/* Компактные экраны */
+
+@media (max-height: 750px) {
+
+    .month-header {
+
+        margin-bottom: 16px;
+
+    }
+
+    .month-heading .month-subtitle {
+
+        margin-top: 10px;
+
+    }
+
+}
+
 
 /* =========================
    Появление месяцев
@@ -1709,5 +1805,385 @@ body {
 .photo-day.text-only .photo-day-number {
 
     color: var(--text);
+
+}
+
+
+/* =========================
+   Мозаика воспоминаний
+========================= */
+
+.month-weekdays {
+
+    margin-bottom: 10px;
+
+    gap: 3px;
+
+}
+
+.month-weekdays span {
+
+    font-size: 11px;
+    font-weight: 400;
+
+    color: var(--text);
+
+    opacity: 0.7;
+
+}
+
+.month-photo-grid {
+
+    gap: 3px;
+
+}
+
+.photo-day {
+
+    border-radius: 6px;
+
+    border: 0.5px solid
+        rgba(45, 30, 55, 0.09);
+
+    background: var(--glass);
+
+    box-shadow:
+
+        inset 0 0.5px 0
+            rgba(255, 255, 255, 0.6),
+
+        0 2px 6px
+            rgba(30, 20, 40, 0.025);
+
+    transition:
+        transform 180ms ease,
+        opacity 180ms ease;
+
+}
+
+:root[data-theme="dark"] .photo-day {
+
+    border-color:
+        rgba(255, 255, 255, 0.12);
+
+    box-shadow:
+
+        inset 0 0.5px 0
+            rgba(255, 255, 255, 0.15);
+
+}
+
+.photo-day.empty {
+
+    background: transparent;
+
+    border-color: transparent;
+
+    box-shadow: none;
+
+}
+
+.photo-day.has-memory:not(.text-only) {
+
+    border-color: transparent;
+
+    box-shadow: none;
+
+}
+
+.photo-day-number {
+
+    right: 5px;
+    bottom: 5px;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.photo-day:not(:disabled):active {
+
+    transform: scale(0.94);
+
+    opacity: 0.85;
+
+}
+
+/* Более крупные ячейки */
+
+.month-photo-grid[style*="--columns: 3"]
+.photo-day {
+
+    border-radius: 12px;
+
+}
+
+.month-photo-grid[style*="--columns: 1"]
+.photo-day {
+
+    border-radius: 20px;
+
+}
+
+/* Появление фотографий */
+
+.photo-day img {
+
+    animation: photo-appear 300ms ease-out;
+
+}
+
+@keyframes photo-appear {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .photo-day img {
+
+        animation: none;
+
+    }
+
+    .photo-day {
+
+        transition: none;
+
+    }
+
+}
+
+
+/* =========================
+   Сохранённые моменты
+========================= */
+
+.month-summary {
+
+    margin-top: 18px;
+
+    padding: 15px 16px;
+
+    border-radius: 18px;
+
+    background: var(--glass);
+
+    border: 0.5px solid var(--glass-border);
+
+    box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.035);
+
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+
+}
+
+.month-summary-top {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+}
+
+.month-summary-label {
+
+    font-size: 12px;
+
+    color: var(--text);
+
+    opacity: 0.8;
+
+}
+
+.month-summary .month-counter {
+
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 500;
+
+    color: var(--text);
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.month-progress {
+
+    height: 4px;
+
+    margin-top: 12px;
+
+    border-radius: 10px;
+
+    background: rgba(0, 0, 0, 0.07);
+
+    overflow: hidden;
+
+}
+
+:root[data-theme="dark"] .month-progress {
+
+    background: rgba(255, 255, 255, 0.1);
+
+}
+
+.month-progress-fill {
+
+    width: 0;
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: var(--accent);
+
+    transition: width 450ms ease;
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .month-progress-fill {
+
+        transition: none;
+
+    }
+
+}
+
+
+/* =========================
+   Последнее воспоминание
+========================= */
+
+.latest-memory {
+
+    margin-top: 28px;
+
+    padding-top: 0;
+
+    border: none;
+
+}
+
+.latest-memory h2 {
+
+    margin: 0 4px 14px;
+
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+
+    color: var(--text);
+
+}
+
+.latest-memory-content {
+
+    position: relative;
+
+    padding: 9px;
+
+    border-radius: 22px;
+
+    background: var(--glass);
+
+    border: 0.5px solid var(--glass-border);
+
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+
+    box-shadow:
+        0 6px 24px rgba(0, 0, 0, 0.045);
+
+    transition: transform 200ms ease;
+
+}
+
+.latest-memory-content:active {
+
+    transform: scale(0.98);
+
+}
+
+.latest-memory-content img {
+
+    display: block;
+
+    width: 100%;
+
+    aspect-ratio: 4 / 3;
+
+    object-fit: cover;
+
+    border-radius: 15px;
+
+}
+
+.latest-memory-date {
+
+    margin: 14px 8px 8px;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    color: var(--text);
+
+}
+
+.latest-memory-text {
+
+    margin: 0 8px 8px;
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    color: var(--text);
+
+    opacity: 0.8;
+
+    -webkit-line-clamp: 3;
+
+}
+
+.latest-memory-content .latest-memory-empty,
+.latest-memory-content .latest-memory-note {
+
+    background: transparent;
+
+    color: var(--text);
+
+    border-radius: 15px;
+
+}
+
+.latest-memory-empty {
+
+    padding: 30px 18px;
+
+    font-size: 13px;
+    line-height: 1.7;
+
+}
+
+.latest-memory-note {
+
+    padding: 16px 10px;
+
+    font-size: 15px;
+    line-height: 1.7;
 
 }

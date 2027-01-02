@@ -146,44 +146,54 @@
                  class="screen"
                  hidden>
 
-            <header class="month-header">
+                 
+<header class="month-header">
 
-                <button id="back-to-year"
-                        class="back-button"
-                        type="button"
-                        aria-label="Вернуться к году">
+    <div class="month-navigation">
 
-                    <svg width="24"
-                         height="24"
-                         viewBox="0 0 24 24"
-                         fill="none">
+        <button
+            id="back-to-year"
+            class="back-button"
+            aria-label="Вернуться к году"
+        >
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+            >
+                <path
+                    d="M15 5L8 12L15 19"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+            </svg>
+        </button>
 
-                        <path d="M15 5L8 12L15 19"
-                              stroke="currentColor"
-                              stroke-width="1.8"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"/>
+        <p id="selected-month-year"></p>
 
-                    </svg>
+    </div>
 
-                </button>
+    <div class="month-heading">
 
-                <div class="month-heading">
+        <h1 id="selected-month-name"></h1>
 
-                    <h1 id="selected-month-name"></h1>
+        <p class="month-subtitle">
+            Маленькие моменты большого года.
+        </p>
 
-                    <p id="selected-month-year"></p>
+    </div>
 
-                </div>
+    <button
+        id="create-month-memory"
+        class="add-button"
+        aria-label="Добавить воспоминание"
+    >+</button>
 
-                <button id="create-month-memory"
-                        class="add-button"
-                        type="button"
-                        aria-label="Создать воспоминание">
-                    +
-                </button>
+</header>
 
-            </header>
 
             <div id="month-gesture-area">
 
@@ -206,9 +216,36 @@
 
             </div>
 
-            <p id="month-counter"
-               class="month-counter">
-            </p>
+
+<div class="month-summary">
+
+    <div class="month-summary-top">
+
+        <span class="month-summary-label">
+            Сохранено моментов
+        </span>
+
+        <p
+            id="month-counter"
+            class="month-counter"
+        ></p>
+
+    </div>
+
+    <div
+        class="month-progress"
+        aria-hidden="true"
+    >
+
+        <div
+            id="month-progress-fill"
+            class="month-progress-fill"
+        ></div>
+
+    </div>
+
+</div>
+
 
             <section id="latest-memory"
                      class="latest-memory"

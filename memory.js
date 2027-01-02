@@ -903,8 +903,20 @@ renderPhotoMonth = function (year, month) {
         0
     ).getDate();
 
-    monthCounter.textContent =
-        `${count} из ${daysInMonth}`;
+
+monthCounter.textContent =
+    `${count} / ${daysInMonth}`;
+
+const progressFill = document.getElementById(
+    "month-progress-fill"
+);
+
+if (progressFill) {
+
+    progressFill.style.width =
+        `${count / daysInMonth * 100}%`;
+
+}
 
 };
 
