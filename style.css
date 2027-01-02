@@ -932,8 +932,55 @@ body {
 }
 
 
+
 /* =========================
-   Живой фон Attimi
+   Цветное стекло
+========================= */
+
+:root {
+
+    --glow-primary: #ed79ac;
+    --glow-secondary: #f3a5a8;
+
+    --glass: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.46),
+        rgba(255, 255, 255, 0.12)
+    );
+
+    --glass-border:
+        rgba(255, 255, 255, 0.65);
+
+    --header-top: 20px;
+    --anchor-top: 66px;
+    --anchor-size: 58px;
+
+    --future: #625568;
+
+}
+
+:root[data-theme="dark"] {
+
+    --glow-primary: #8e245e;
+    --glow-secondary: #792d49;
+
+    --glass: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.19),
+        rgba(255, 255, 255, 0.045)
+    );
+
+    --glass-border:
+        rgba(255, 255, 255, 0.22);
+
+    --text: #ffffff;
+    --muted: #ddd4e2;
+    --future: #c4b8ce;
+
+}
+
+/* =========================
+   Насыщенный живой фон
 ========================= */
 
 body::before {
@@ -943,21 +990,27 @@ body::before {
     background:
 
         radial-gradient(
-            ellipse at 85% 15%,
-            var(--accent-soft),
-            transparent 55%
+            ellipse at 90% 15%,
+            var(--glow-primary),
+            transparent 58%
         ),
 
         radial-gradient(
-            ellipse at 15% 85%,
-            var(--accent-secondary),
-            transparent 55%
+            ellipse at 5% 60%,
+            var(--glow-secondary),
+            transparent 60%
+        ),
+
+        radial-gradient(
+            ellipse at 85% 95%,
+            var(--glow-primary),
+            transparent 48%
         ),
 
         var(--background);
 
     animation:
-        ambient-gradient 18s
+        ambient-gradient 16s
         ease-in-out infinite alternate;
 
     will-change: transform;
@@ -966,69 +1019,87 @@ body::before {
 
 @keyframes ambient-gradient {
 
-    0% {
+    from {
+
         transform:
             translate3d(-3%, -2%, 0)
             scale(1);
+
     }
 
-    50% {
-        transform:
-            translate3d(4%, 2%, 0)
-            scale(1.08);
-    }
+    to {
 
-    100% {
         transform:
-            translate3d(-2%, 4%, 0)
-            scale(1.03);
+            translate3d(4%, 3%, 0)
+            scale(1.09);
+
     }
 
 }
 
 html,
 body {
+
     overflow-x: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    body::before {
-        animation: none;
-    }
 
 }
-
 
 /* =========================
-   Фирменный заголовок
+   Единая геометрия экранов
 ========================= */
 
-#year-screen {
+#year-screen,
+#month-screen {
+
+    position: relative;
 
     padding-top:
-        calc(24px + env(safe-area-inset-top));
+        calc(
+            var(--header-top) +
+            env(safe-area-inset-top)
+        );
 
     padding-left: 12px;
     padding-right: 12px;
 
 }
 
+/* =========================
+   Заголовок года
+========================= */
+
 .year-header {
 
-    align-items: flex-end;
+    display: block;
+
+    position: static;
 
     padding: 0 6px;
 
-    margin-bottom: 26px;
+    margin-bottom: 24px;
 
-    gap: 12px;
+}
+
+.year-heading {
+
+    width: 100%;
+
+}
+
+.brand-row {
+
+    display: flex;
+    align-items: center;
+
+    height: 42px;
+
+    margin-bottom: 4px;
 
 }
 
 .brand-name {
 
-    margin: 0 0 12px;
+    margin: 0;
 
     color: var(--text);
 
@@ -1040,50 +1111,81 @@ body {
 
 .year-header h1 {
 
-    font-size: clamp(56px, 18vw, 82px);
+    display: flex;
+    align-items: center;
+
+    height: var(--anchor-size);
+
+    padding-right:
+        calc(var(--anchor-size) + 12px);
+
+    font-size: clamp(52px, 17vw, 78px);
 
     font-weight: 600;
     letter-spacing: -4px;
-    line-height: 0.95;
+    line-height: 1;
 
 }
 
 .subtitle {
 
-    margin: 12px 0 0;
+    margin: 14px 0 0;
 
     font-size: 11px;
-    font-weight: 400;
     line-height: 1.5;
 
-    color: var(--muted);
+    color: var(--text);
+
+    opacity: 0.8;
 
 }
 
-.year-header .add-button {
+/* =========================
+   Кнопка-якорь
+========================= */
 
-    width: 58px;
-    height: 58px;
+.year-header .add-button,
+.month-header .add-button {
 
-    margin-bottom: 20px;
+    position: absolute;
+
+    top:
+        calc(
+            var(--anchor-top) +
+            env(safe-area-inset-top)
+        );
+
+    right: 18px;
+
+    width: var(--anchor-size);
+    height: var(--anchor-size);
+
+    margin: 0;
+    padding: 0;
 
     font-size: 34px;
     font-weight: 300;
 
+    background: var(--button-background);
+    color: var(--button-text);
+
     box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.12);
+        0 8px 24px rgba(0, 0, 0, 0.12);
 
 }
 
-
 /* =========================
-   Стеклянный календарь
+   Одинаковые блоки месяцев
 ========================= */
 
 .year-calendar {
 
+    display: grid;
+
     grid-template-columns:
         repeat(3, minmax(0, 1fr));
+
+    grid-auto-rows: 1fr;
 
     gap: 8px;
 
@@ -1093,25 +1195,31 @@ body {
 
     position: relative;
 
+    display: flex;
+    flex-direction: column;
+
     min-width: 0;
 
-    padding: 10px 6px 8px;
+    aspect-ratio: 1;
 
-    border: 1px solid var(--border);
+    padding: 9px 5px 7px;
+
+    border: 1px solid var(--glass-border);
 
     border-radius: 17px;
 
-    background: var(--surface);
+    background: var(--glass);
 
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
 
     box-shadow:
-        0 4px 14px rgba(0, 0, 0, 0.025);
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 4px 16px rgba(0, 0, 0, 0.035);
 
     transition:
         transform 220ms ease,
-        background-color 250ms ease;
+        border-color 220ms ease;
 
 }
 
@@ -1123,10 +1231,14 @@ body {
 
 .month-title {
 
-    margin: 0 0 8px;
+    flex-shrink: 0;
 
-    font-size: 10px;
+    margin: 0 0 5px;
+
+    font-size: clamp(9px, 2.8vw, 12px);
+
     font-weight: 500;
+    line-height: 1.2;
 
     text-align: center;
 
@@ -1136,11 +1248,17 @@ body {
 
 .month-grid {
 
+    flex: 1;
+
+    min-height: 0;
+
+    display: grid;
+
     grid-template-columns:
         repeat(7, minmax(0, 1fr));
 
     grid-template-rows:
-        repeat(6, auto);
+        repeat(6, minmax(0, 1fr));
 
     gap: 1px;
 
@@ -1148,13 +1266,23 @@ body {
 
 .day {
 
+    width: 100%;
+    height: 100%;
+
+    min-height: 0;
+
+    aspect-ratio: auto;
+
     font-size: clamp(7px, 2.1vw, 10px);
 
     font-weight: 400;
+    line-height: 1;
 
-    border-radius: 50%;
+    color: var(--text);
 
     font-variant-numeric: tabular-nums;
+
+    border-radius: 50%;
 
 }
 
@@ -1175,15 +1303,52 @@ body {
 
 .day.today:not(.has-memory) {
 
-    color: var(--accent-ink);
+    color: var(--text);
 
     box-shadow:
-        inset 0 0 0 1px var(--accent);
+        inset 0 0 0 1px var(--accent-ink);
 
     font-weight: 600;
 
 }
 
+/* =========================
+   Временная геометрия месяца
+========================= */
+
+.month-header {
+
+    position: static;
+
+    min-height:
+        calc(46px + var(--anchor-size));
+
+    align-items: flex-end;
+
+    padding-right:
+        calc(var(--anchor-size) + 16px);
+
+    margin-bottom: 28px;
+
+}
+
+.month-heading {
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    min-height: var(--anchor-size);
+
+}
+
+.month-header .back-button {
+
+    align-self: flex-end;
+
+    margin-bottom: 7px;
+
+}
 
 /* =========================
    Появление месяцев
@@ -1194,22 +1359,17 @@ body {
     animation:
         month-appear 420ms
         cubic-bezier(0.2, 0.7, 0.3, 1)
-        both;
+        backwards;
 
 }
 
-.month:nth-child(1)  { animation-delay: 0ms; }
-.month:nth-child(2)  { animation-delay: 20ms; }
-.month:nth-child(3)  { animation-delay: 40ms; }
-.month:nth-child(4)  { animation-delay: 60ms; }
-.month:nth-child(5)  { animation-delay: 80ms; }
-.month:nth-child(6)  { animation-delay: 100ms; }
-.month:nth-child(7)  { animation-delay: 120ms; }
-.month:nth-child(8)  { animation-delay: 140ms; }
-.month:nth-child(9)  { animation-delay: 160ms; }
-.month:nth-child(10) { animation-delay: 180ms; }
-.month:nth-child(11) { animation-delay: 200ms; }
-.month:nth-child(12) { animation-delay: 220ms; }
+.month:nth-child(3n + 2) {
+    animation-delay: 35ms;
+}
+
+.month:nth-child(3n + 3) {
+    animation-delay: 70ms;
+}
 
 @keyframes month-appear {
 
@@ -1218,7 +1378,7 @@ body {
         opacity: 0;
 
         transform:
-            translateY(8px)
+            translateY(6px)
             scale(0.98);
 
     }
@@ -1235,34 +1395,17 @@ body {
 
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-    #year-screen:not([hidden]) .month {
-
-        animation: none;
-
-    }
-
-}
-
-
 /* =========================
-   Компактный годовой экран
+   Компактные экраны
 ========================= */
 
 @media (max-height: 750px) {
 
-    #year-screen {
+    :root {
 
-        padding-top:
-            calc(12px + env(safe-area-inset-top));
-
-    }
-
-    .brand-name {
-
-        font-size: 16px;
-        margin-bottom: 8px;
+        --header-top: 12px;
+        --anchor-top: 58px;
+        --anchor-size: 48px;
 
     }
 
@@ -1274,22 +1417,14 @@ body {
 
     .year-header h1 {
 
-        font-size: clamp(48px, 15vw, 64px);
-
-    }
-
-    .year-header .add-button {
-
-        width: 48px;
-        height: 48px;
-
-        margin-bottom: 12px;
+        font-size:
+            clamp(48px, 15vw, 64px);
 
     }
 
     .subtitle {
 
-        margin-top: 8px;
+        margin-top: 10px;
 
     }
 
@@ -1303,21 +1438,20 @@ body {
 
         padding: 7px 4px 6px;
 
-        border-radius: 13px;
+        border-radius: 14px;
 
     }
 
-    .month-title {
+}
 
-        margin-bottom: 5px;
+@media (prefers-reduced-motion: reduce) {
 
-        font-size: 9px;
+    body::before,
+    #year-screen:not([hidden]) .month {
 
-    }
+        animation: none;
 
-    .day {
-
-        font-size: 8px;
+        will-change: auto;
 
     }
 

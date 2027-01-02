@@ -738,3 +738,59 @@
     opacity: 1;
 
 }
+
+
+/* =========================
+   Компактная кнопка настроек
+========================= */
+
+.settings-trigger {
+
+    position: absolute;
+
+    top: calc(20px + env(safe-area-inset-top));
+    right: 18px;
+
+    bottom: auto;
+    left: auto;
+
+    transform: none;
+
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+
+    padding: 0;
+    gap: 0;
+
+    border-radius: 50%;
+
+    background: var(--glass);
+
+    border: 1px solid var(--glass-border);
+
+    color: var(--text);
+
+    box-shadow: none;
+
+}
+
+.settings-trigger svg {
+
+    width: 22px;
+    height: 22px;
+
+}
+
+.settings-trigger:active {
+
+    transform: scale(0.9);
+
+}
+
+#year-screen {
+
+    padding-bottom:
+        calc(24px + env(safe-area-inset-bottom));
+
+}

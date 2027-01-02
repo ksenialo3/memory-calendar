@@ -1012,7 +1012,7 @@ function applyAppearance() {
         appearanceHexToHsl(color);
 
     const secondaryHue =
-        (h + 42) % 360;
+        (h + 35) % 360;
 
     const saturation =
         Math.min(s, 85);
@@ -1020,50 +1020,80 @@ function applyAppearance() {
     appearanceRoot.dataset.theme =
         appearance.mode;
 
-    const variables = {
+    
+const variables = {
 
-        "--accent": color,
+    "--accent": color,
 
-        "--on-accent":
-            getAppearanceTextColor(color),
+    "--on-accent":
+        getAppearanceTextColor(color),
 
-        "--background": dark
+    "--background": dark
 
-            ? `hsl(${h}, ${saturation * 0.15}%, 9%)`
+        ? `hsl(${h}, ${saturation * 0.18}%, 7%)`
 
-            : `hsl(${h}, ${saturation * 0.45}%, 98%)`,
+        : `hsl(${h}, ${saturation * 0.65}%, 95%)`,
 
-        "--accent-soft": dark
+    "--accent-soft": dark
 
-            ? `hsl(${h}, ${saturation * 0.48}%, 22%)`
+        ? `hsl(${h}, ${saturation}%, 38%)`
 
-            : `hsl(${h}, ${saturation * 0.85}%, 88%)`,
+        : `hsl(${h}, ${saturation}%, 72%)`,
 
-        "--accent-secondary": dark
+    "--accent-secondary": dark
 
-            ? `hsl(${secondaryHue}, ${saturation * 0.45}%, 20%)`
+        ? `hsl(${secondaryHue}, ${saturation}%, 30%)`
 
-            : `hsl(${secondaryHue}, ${saturation * 0.7}%, 89%)`,
+        : `hsl(${secondaryHue}, ${saturation}%, 76%)`,
 
-        "--accent-ink": dark
+    "--accent-ink": dark
 
-            ? `hsl(${h}, ${saturation}%, 80%)`
+        ? `hsl(${h}, ${saturation}%, 85%)`
 
-            : `hsl(${h}, ${saturation}%, 30%)`,
+        : `hsl(${h}, ${saturation}%, 23%)`,
 
-        "--surface-soft": dark
+    "--surface-soft": dark
 
-            ? `hsl(${h}, ${saturation * 0.2}%, 17%)`
+        ? `hsl(${h}, ${saturation * 0.3}%, 17%)`
 
-            : `hsl(${h}, ${saturation * 0.35}%, 95%)`,
+        : `hsl(${h}, ${saturation * 0.5}%, 91%)`,
 
-        "--surface-solid": dark
+    "--surface-solid": dark
 
-            ? `hsl(${h}, ${saturation * 0.12}%, 16%)`
+        ? `hsl(${h}, ${saturation * 0.2}%, 16%)`
 
-            : "#ffffff"
+        : "#ffffff",
 
-    };
+    "--glow-primary":
+
+        `hsl(${h}, ${saturation}%, ${dark ? 40 : 67}%)`,
+
+    "--glow-secondary":
+
+        `hsl(${secondaryHue}, ${saturation}%, ${dark ? 32 : 70}%)`,
+
+    "--glass": dark
+
+        ? `linear-gradient(
+            145deg,
+            hsla(${h}, ${saturation * 0.5}%, 65%, 0.19),
+            rgba(255, 255, 255, 0.045)
+        )`
+
+        : `linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.46),
+            rgba(255, 255, 255, 0.12)
+        )`,
+
+    "--glass-border": dark
+
+        ? "rgba(255, 255, 255, 0.22)"
+
+        : "rgba(255, 255, 255, 0.65)"
+
+};
+
 
     for (
         const [name, value]
