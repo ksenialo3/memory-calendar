@@ -55,6 +55,79 @@ let previousFocus = null;
 let cardSliding = false;
 let cardSlideAnimation = null;
 
+
+/* =========================
+   Размер карточки по фотографии
+========================= */
+
+function updateCardDimensions() {
+
+    const stage = flipCard.parentElement;
+
+    if (cardScreen.hidden) return;
+
+    const availableWidth = stage.clientWidth;
+    const availableHeight = stage.clientHeight;
+
+    if (!availableWidth || !availableHeight) return;
+
+    const frame = 10;
+
+    const maxHeight = Math.min(
+        availableHeight,
+        680
+    );
+
+    let width = availableWidth;
+    let height = maxHeight;
+
+    const showPhoto =
+        !cardIsFlipped &&
+        !flipCard.classList.contains("text-only") &&
+        cardPhoto.naturalWidth > 0 &&
+        cardPhoto.naturalHeight > 0;
+
+    if (showPhoto) {
+
+        const ratio =
+            cardPhoto.naturalWidth /
+            cardPhoto.naturalHeight;
+
+        const photoWidth = Math.min(
+            availableWidth - frame,
+            (maxHeight - frame) * ratio
+        );
+
+        width = photoWidth + frame;
+
+        height =
+            photoWidth / ratio + frame;
+
+    }
+
+    flipCard.style.width = `${width}px`;
+    flipCard.style.height = `${height}px`;
+
+}
+
+cardPhoto.addEventListener(
+    "load",
+    updateCardDimensions
+);
+
+window.addEventListener(
+    "resize",
+    updateCardDimensions
+);
+
+const cardSizeObserver = new ResizeObserver(
+    updateCardDimensions
+);
+
+cardSizeObserver.observe(
+    flipCard.parentElement
+);
+
 // =========================
 // Открытие воспоминания
 // =========================
@@ -263,7 +336,7 @@ if (
 
 }
 
-function updateCardSide() {
+function updateCardSide() { updateCardDimensions();
 
     flipCard.classList.toggle(
         "flipped",
