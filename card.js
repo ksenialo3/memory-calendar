@@ -43,6 +43,8 @@ let cardTouchStart = null;
 let cardSuppressClickUntil = 0;
 
 let previousFocus = null;
+let cardSliding = false;
+let cardSlideAnimation = null;
 
 // =========================
 // Открытие воспоминания
@@ -54,11 +56,17 @@ function openMemoryCard(date) {
 
     if (!memory) return;
 
-    activeMemoryDate = date;
+const firstOpening = cardScreen.hidden;
+
+if (firstOpening) {
 
     cardReturnScroll = window.scrollY;
 
     previousFocus = document.activeElement;
+
+}
+
+activeMemoryDate = date;
 
     cardIsFlipped = false;
 
@@ -111,8 +119,6 @@ function openMemoryCard(date) {
 
     cardNote.textContent = memory.text || "";
 
-    cardNote.scrollTop = 0;
-
     if (!hasText) {
 
         flipCard.classList.add("photo-only");
@@ -124,6 +130,8 @@ function openMemoryCard(date) {
     cardFooter.hidden = !cardCanFlip;
 
     cardScreen.hidden = false;
+
+        cardNote.scrollTop = 0;
 
     document.body.classList.add("card-open");
 
@@ -152,6 +160,14 @@ function openMemoryCard(date) {
 function closeMemoryCard() {
 
     if (deletingMemory) return;
+
+    if (cardSlideAnimation) {
+
+    cardSlideAnimation.cancel();
+
+    cardSlideAnimation = null;
+
+}
 
     closeCardMenu();
 
@@ -193,7 +209,11 @@ cardCloseButton.addEventListener(
 
 function setCardSide(flipped) {
 
-    if (!cardCanFlip) return;
+if (
+    !cardCanFlip ||
+    cardSliding ||
+    deletingMemory
+) return;
 
     cardIsFlipped = flipped;
 
@@ -240,7 +260,11 @@ function updateCardSide() {
 
 flipCard.addEventListener("click", () => {
 
-    if (Date.now() < cardSuppressClickUntil) return;
+    if (
+        cardSliding ||
+        deletingMemory ||
+        Date.now() < cardSuppressClickUntil
+    ) return;
 
     if (!cardMenu.hidden) {
 
@@ -265,15 +289,190 @@ cardDotBack.addEventListener("click", () => {
 
 });
 
+
 // =========================
-// Отличаем касание от прокрутки
+// Перелистывание воспоминаний
+// =========================
+
+async function slideMemory(direction) {
+
+    if (
+        cardSliding ||
+        deletingMemory ||
+        !activeMemoryDate ||
+        cardScreen.hidden ||
+        !cardMenu.hidden
+    ) return;
+
+    const dates = Array.from(
+        memories.keys()
+    ).sort();
+
+    const currentIndex = dates.indexOf(
+        activeMemoryDate
+    );
+
+    if (currentIndex === -1) return;
+
+    const nextDate =
+        dates[currentIndex + direction];
+
+    const offset = direction > 0
+        ? -1
+        : 1;
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    cardSliding = true;
+
+    cardSuppressClickUntil =
+        Date.now() + 700;
+
+    try {
+
+        // Достигли начала или конца
+
+        if (!nextDate) {
+
+            if (!reducedMotion) {
+
+                cardSlideAnimation = flipCard.animate(
+                    [
+                        {
+                            transform: "translateX(0)"
+                        },
+                        {
+                            transform:
+                                `translateX(${offset * 18}px)`
+                        },
+                        {
+                            transform: "translateX(0)"
+                        }
+                    ],
+                    {
+                        duration: 230,
+                        easing: "ease-out"
+                    }
+                );
+
+                await cardSlideAnimation.finished;
+
+            }
+
+            return;
+
+        }
+
+        // Уход предыдущей карточки
+
+        if (!reducedMotion) {
+
+            cardSlideAnimation = flipCard.animate(
+                [
+                    {
+                        transform: "translateX(0)",
+                        opacity: 1
+                    },
+                    {
+                        transform:
+                            `translateX(${offset * 65}px)`,
+                        opacity: 0
+                    }
+                ],
+                {
+                    duration: 150,
+                    easing: "ease-in",
+                    fill: "forwards"
+                }
+            );
+
+            await cardSlideAnimation.finished;
+
+        }
+
+        if (cardScreen.hidden) return;
+
+        // Открываем следующее воспоминание
+
+        openMemoryCard(nextDate);
+
+        if (cardSlideAnimation) {
+
+            cardSlideAnimation.cancel();
+
+        }
+
+        // Появление новой карточки
+
+        if (!reducedMotion) {
+
+            cardSlideAnimation = flipCard.animate(
+                [
+                    {
+                        transform:
+                            `translateX(${-offset * 65}px)`,
+                        opacity: 0
+                    },
+                    {
+                        transform: "translateX(0)",
+                        opacity: 1
+                    }
+                ],
+                {
+                    duration: 230,
+                    easing:
+                        "cubic-bezier(0.2, 0.7, 0.3, 1)"
+                }
+            );
+
+            await cardSlideAnimation.finished;
+
+        }
+
+    } catch (error) {
+
+        if (error.name !== "AbortError") {
+
+            console.error(error);
+
+        }
+
+    } finally {
+
+        if (cardSlideAnimation) {
+
+            cardSlideAnimation.cancel();
+
+        }
+
+        cardSlideAnimation = null;
+
+        cardSliding = false;
+
+        cardSuppressClickUntil =
+            Date.now() + 300;
+
+    }
+
+}
+
+
+// =========================
+// Жесты карточки
 // =========================
 
 flipCard.addEventListener(
     "touchstart",
     event => {
 
-        if (event.touches.length !== 1) {
+        if (
+            event.touches.length !== 1 ||
+            cardSliding ||
+            deletingMemory ||
+            !cardMenu.hidden
+        ) {
 
             cardTouchStart = null;
 
@@ -287,7 +486,9 @@ flipCard.addEventListener(
         cardTouchStart = {
 
             x: event.touches[0].clientX,
-            y: event.touches[0].clientY
+            y: event.touches[0].clientY,
+
+            axis: null
 
         };
 
@@ -303,6 +504,8 @@ flipCard.addEventListener(
 
         if (event.touches.length !== 1) {
 
+            cardTouchStart = null;
+
             cardSuppressClickUntil =
                 Date.now() + 400;
 
@@ -312,29 +515,80 @@ flipCard.addEventListener(
 
         const touch = event.touches[0];
 
-        const distance = Math.hypot(
-            touch.clientX - cardTouchStart.x,
-            touch.clientY - cardTouchStart.y
-        );
+        const dx =
+            touch.clientX - cardTouchStart.x;
+
+        const dy =
+            touch.clientY - cardTouchStart.y;
+
+        const distance = Math.hypot(dx, dy);
 
         if (distance > 10) {
 
             cardSuppressClickUntil =
                 Date.now() + 400;
 
+            if (!cardTouchStart.axis) {
+
+                cardTouchStart.axis =
+                    Math.abs(dx) >
+                    Math.abs(dy) * 1.4
+                        ? "horizontal"
+                        : "vertical";
+
+            }
+
+        }
+
+        if (
+            cardTouchStart.axis === "horizontal" &&
+            event.cancelable
+        ) {
+
+            event.preventDefault();
+
         }
 
     },
-    { passive: true }
+    { passive: false }
 );
 
 flipCard.addEventListener(
     "touchend",
-    () => {
+    event => {
+
+        if (!cardTouchStart) return;
+
+        const start = cardTouchStart;
 
         cardTouchStart = null;
 
-    }
+        const touch = event.changedTouches[0];
+
+        if (!touch) return;
+
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+
+        if (Math.hypot(dx, dy) > 10) {
+
+            cardSuppressClickUntil =
+                Date.now() + 400;
+
+        }
+
+        if (
+            start.axis !== "vertical" &&
+            Math.abs(dx) >= 55 &&
+            Math.abs(dx) > Math.abs(dy) * 1.4
+        ) {
+
+            slideMemory(dx < 0 ? 1 : -1);
+
+        }
+
+    },
+    { passive: true }
 );
 
 flipCard.addEventListener(
@@ -348,6 +602,7 @@ flipCard.addEventListener(
 
     }
 );
+
 
 // =========================
 // Меню действий
@@ -365,6 +620,7 @@ function closeCardMenu() {
 }
 
 cardMenuButton.addEventListener("click", () => {
+    if (cardSliding || deletingMemory) return;
 
     cardMenu.hidden = !cardMenu.hidden;
 
@@ -394,7 +650,11 @@ cardScreen.addEventListener("click", event => {
 
 cardEditButton.addEventListener("click", () => {
 
-    if (!activeMemoryDate || deletingMemory) return;
+if (
+    !activeMemoryDate ||
+    deletingMemory ||
+    cardSliding
+) return;
 
     const date = activeMemoryDate;
 
@@ -410,7 +670,11 @@ cardEditButton.addEventListener("click", () => {
 
 cardDeleteButton.addEventListener("click", async () => {
 
-    if (!activeMemoryDate || deletingMemory) return;
+if (
+    !activeMemoryDate ||
+    deletingMemory ||
+    cardSliding
+) return;
 
     const date = activeMemoryDate;
 

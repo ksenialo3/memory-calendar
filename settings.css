@@ -748,8 +748,13 @@
 
     position: absolute;
 
-    top: calc(20px + env(safe-area-inset-top));
-    right: 18px;
+top: calc(
+    var(--header-top) +
+    env(safe-area-inset-top)
+);
+    right: calc(
+        18px + (var(--anchor-size) - 42px) / 2
+    );
 
     bottom: auto;
     left: auto;

@@ -932,7 +932,6 @@ body {
 }
 
 
-
 /* =========================
    Цветное стекло
 ========================= */
@@ -941,15 +940,18 @@ body {
 
     --glow-primary: #ed79ac;
     --glow-secondary: #f3a5a8;
+    --glow-third: #bca4ef;
 
     --glass: linear-gradient(
         145deg,
-        rgba(255, 255, 255, 0.46),
-        rgba(255, 255, 255, 0.12)
+        rgba(255, 255, 255, 0.48),
+        rgba(255, 255, 255, 0.06) 45%,
+        rgba(255, 255, 255, 0.02) 75%,
+        rgba(255, 255, 255, 0.28)
     );
 
     --glass-border:
-        rgba(255, 255, 255, 0.65);
+        rgba(255, 255, 255, 0.45);
 
     --header-top: 20px;
     --anchor-top: 66px;
@@ -963,15 +965,18 @@ body {
 
     --glow-primary: #8e245e;
     --glow-secondary: #792d49;
+    --glow-third: #50338c;
 
     --glass: linear-gradient(
         145deg,
-        rgba(255, 255, 255, 0.19),
-        rgba(255, 255, 255, 0.045)
+        rgba(255, 255, 255, 0.13),
+        rgba(255, 255, 255, 0.015) 45%,
+        rgba(255, 255, 255, 0.025) 75%,
+        rgba(255, 255, 255, 0.08)
     );
 
     --glass-border:
-        rgba(255, 255, 255, 0.22);
+        rgba(255, 255, 255, 0.16);
 
     --text: #ffffff;
     --muted: #ddd4e2;
@@ -979,38 +984,47 @@ body {
 
 }
 
+
 /* =========================
-   Насыщенный живой фон
+   Воздушный живой фон
 ========================= */
 
 body::before {
 
-    inset: -15%;
+    position: fixed;
+
+    inset: -10%;
 
     background:
 
         radial-gradient(
-            ellipse at 90% 15%,
-            var(--glow-primary),
-            transparent 58%
+            ellipse 38% 24% at 92% 12%,
+            var(--glow-primary) 0%,
+            transparent 100%
         ),
 
         radial-gradient(
-            ellipse at 5% 60%,
-            var(--glow-secondary),
-            transparent 60%
+            ellipse 35% 25% at 5% 38%,
+            var(--glow-secondary) 0%,
+            transparent 100%
         ),
 
         radial-gradient(
-            ellipse at 85% 95%,
-            var(--glow-primary),
-            transparent 48%
+            ellipse 32% 22% at 90% 72%,
+            var(--glow-primary) 0%,
+            transparent 100%
         ),
 
-        var(--background);
+        radial-gradient(
+            ellipse 38% 25% at 12% 95%,
+            var(--glow-third, var(--glow-secondary)) 0%,
+            transparent 100%
+        );
+
+    filter: blur(28px);
 
     animation:
-        ambient-gradient 16s
+        ambient-gradient 20s
         ease-in-out infinite alternate;
 
     will-change: transform;
@@ -1019,19 +1033,27 @@ body::before {
 
 @keyframes ambient-gradient {
 
-    from {
+    0% {
 
         transform:
-            translate3d(-3%, -2%, 0)
+            translate3d(-2%, -2%, 0)
             scale(1);
 
     }
 
-    to {
+    50% {
 
         transform:
-            translate3d(4%, 3%, 0)
-            scale(1.09);
+            translate3d(4%, 2%, 0)
+            scale(1.05);
+
+    }
+
+    100% {
+
+        transform:
+            translate3d(-3%, 3%, 0)
+            scale(1.02);
 
     }
 
@@ -1043,6 +1065,7 @@ body {
     overflow-x: hidden;
 
 }
+
 
 /* =========================
    Единая геометрия экранов
@@ -1191,6 +1214,7 @@ body {
 
 }
 
+
 .month {
 
     position: relative;
@@ -1199,27 +1223,95 @@ body {
     flex-direction: column;
 
     min-width: 0;
+    min-height: 0;
 
     aspect-ratio: 1;
 
     padding: 9px 5px 7px;
 
-    border: 1px solid var(--glass-border);
-
+    border: 0.5px solid var(--glass-border);
     border-radius: 17px;
 
     background: var(--glass);
 
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter:
+        blur(8px) saturate(145%);
+
+    backdrop-filter:
+        blur(8px) saturate(145%);
 
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 4px 16px rgba(0, 0, 0, 0.035);
+
+        inset 0 0.7px 0
+            rgba(255, 255, 255, 0.45),
+
+        inset 0 -0.5px 0
+            rgba(255, 255, 255, 0.12),
+
+        0 5px 18px
+            rgba(25, 15, 40, 0.045);
 
     transition:
         transform 220ms ease,
         border-color 220ms ease;
+
+}
+
+
+/* Световая грань стекла */
+
+.month::before {
+
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    border-radius: inherit;
+
+    padding: 0.5px;
+
+    background: linear-gradient(
+
+        145deg,
+
+        rgba(255, 255, 255, 0.8),
+
+        transparent 40%,
+
+        transparent 65%,
+
+        rgba(255, 255, 255, 0.25)
+
+    );
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+
+    mask-composite: exclude;
+
+    pointer-events: none;
+
+}
+
+:root[data-theme="dark"] .month {
+
+    box-shadow:
+
+        inset 0 0.5px 0
+            rgba(255, 255, 255, 0.2),
+
+        0 5px 18px
+            rgba(0, 0, 0, 0.08);
+
+}
+
+:root[data-theme="dark"] .month::before {
+
+    opacity: 0.5;
 
 }
 
@@ -1454,5 +1546,168 @@ body {
         will-change: auto;
 
     }
+
+}
+
+
+/* =========================
+   Геометрия календарных дней
+========================= */
+
+.month-grid {
+
+    align-items: center;
+    justify-items: center;
+
+}
+
+.month-grid .day {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    justify-self: center;
+    align-self: center;
+
+    width: 100%;
+    height: auto;
+
+    max-width: 16px;
+
+    aspect-ratio: 1 / 1;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    line-height: 1;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+/* Убираем обводку сегодняшнего дня */
+
+.month-grid .day.today,
+.month-grid .day.today.has-memory {
+
+    outline: none;
+    box-shadow: none;
+
+}
+
+/* Сегодня без воспоминания */
+
+.month-grid .day.today:not(.has-memory) {
+
+    color: var(--accent-ink);
+
+    font-weight: 700;
+
+}
+
+/* Сохранённое воспоминание */
+
+.month-grid .day.has-memory {
+
+    background: var(--accent);
+    color: var(--on-accent);
+
+    font-weight: 500;
+
+}
+
+/* Контрастность будущих дат */
+
+.month-grid .day.future {
+
+    color: var(--text);
+
+    opacity: 0.78;
+
+}
+
+/* =========================
+   Стеклянный фотокалендарь
+========================= */
+
+.photo-day {
+
+    background: var(--glass);
+
+    border: 0.5px solid var(--glass-border);
+
+    box-shadow:
+        inset 0 0.5px 0
+            rgba(255, 255, 255, 0.2);
+
+}
+
+.photo-day.future {
+
+    background: var(--glass);
+
+    opacity: 1;
+
+}
+
+.photo-day.future .photo-day-number {
+
+    color: var(--text);
+
+    opacity: 0.65;
+
+}
+
+.photo-day.today {
+
+    outline: none;
+    box-shadow: none;
+
+}
+
+.photo-day.today:not(.has-memory)
+.photo-day-number {
+
+    color: var(--accent-ink);
+
+    font-weight: 700;
+
+}
+
+.photo-day.empty {
+
+    background: transparent;
+
+    border-color: transparent;
+
+    box-shadow: none;
+
+}
+
+/* Ячейки с фотографиями */
+
+.photo-day.has-memory:not(.text-only) {
+
+    background: transparent;
+
+    box-shadow: none;
+
+}
+
+/* Ячейки с текстовыми воспоминаниями */
+
+.photo-day.text-only {
+
+    background: var(--accent-soft);
+
+}
+
+.photo-day.text-only .photo-day-number {
+
+    color: var(--text);
 
 }

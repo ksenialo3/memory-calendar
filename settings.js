@@ -1029,10 +1029,8 @@ const variables = {
         getAppearanceTextColor(color),
 
     "--background": dark
-
-        ? `hsl(${h}, ${saturation * 0.18}%, 7%)`
-
-        : `hsl(${h}, ${saturation * 0.65}%, 95%)`,
+    ? "#121116"
+    : "#fffdfc",
 
     "--accent-soft": dark
 
@@ -1065,12 +1063,13 @@ const variables = {
         : "#ffffff",
 
     "--glow-primary":
+    `hsl(${h}, ${saturation}%, ${dark ? 39 : 70}%)`,
 
-        `hsl(${h}, ${saturation}%, ${dark ? 40 : 67}%)`,
+"--glow-secondary":
+    `hsl(${secondaryHue}, ${saturation}%, ${dark ? 32 : 75}%)`,
 
-    "--glow-secondary":
-
-        `hsl(${secondaryHue}, ${saturation}%, ${dark ? 32 : 70}%)`,
+"--glow-third":
+    `hsl(${(h + 320) % 360}, ${saturation}%, ${dark ? 29 : 76}%)`,
 
     "--glass": dark
 
