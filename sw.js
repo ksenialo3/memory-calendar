@@ -5,6 +5,8 @@
 
 const CACHE_PREFIX = "attimi-app-";
 
+const META_CACHE = "attimi-metadata";
+
 const ROOT = new URL(
     "./",
     self.location.href
@@ -32,20 +34,46 @@ const APP_FILES = [
 
 ];
 
+const APP_URLS = new Set(
+    APP_FILES.map(
+        path => new URL(path, ROOT).href
+    )
+);
+
 let refreshPromise = null;
 
+let operationQueue = Promise.resolve();
+
 // =========================
-// Получение рабочей копии
+// Очередь операций
 // =========================
 
-async function getActiveCacheName() {
+function runExclusive(operation) {
+
+    const result = operationQueue.then(
+        operation
+    );
+
+    operationQueue = result.catch(
+        () => {}
+    );
+
+    return result;
+
+}
+
+// =========================
+// Служебные данные
+// =========================
+
+async function readMetadata(key) {
 
     const metadata = await caches.open(
-        "attimi-metadata"
+        META_CACHE
     );
 
     const response = await metadata.match(
-        new URL("__active_cache__", ROOT).href
+        new URL(key, ROOT).href
     );
 
     return response
@@ -54,8 +82,349 @@ async function getActiveCacheName() {
 
 }
 
+async function writeMetadata(key, value) {
+
+    const metadata = await caches.open(
+        META_CACHE
+    );
+
+    await metadata.put(
+
+        new URL(key, ROOT).href,
+
+        new Response(value)
+
+    );
+
+}
+
+async function getActiveCacheName() {
+
+    return await readMetadata(
+        "__active_cache__"
+    );
+
+}
+
+async function getPreviousCacheName() {
+
+    return await readMetadata(
+        "__previous_cache__"
+    );
+
+}
+
 // =========================
-// Проверка обновлений
+// Привязка страницы к версии
+// =========================
+
+function getClientKey(clientId) {
+
+    return "__client__/" + clientId;
+
+}
+
+async function getClientCache(clientId) {
+
+    if (!clientId) return null;
+
+    return await readMetadata(
+        getClientKey(clientId)
+    );
+
+}
+
+async function setClientCache(
+    clientId,
+    cacheName
+) {
+
+    if (!clientId || !cacheName) return;
+
+    await writeMetadata(
+
+        getClientKey(clientId),
+
+        cacheName
+
+    );
+
+}
+
+// =========================
+// Проверка полноты кеша
+// =========================
+
+async function isCacheComplete(cacheName) {
+
+    if (!cacheName) return false;
+
+    if (!await caches.has(cacheName)) {
+
+        return false;
+
+    }
+
+    const cache = await caches.open(
+        cacheName
+    );
+
+    for (const url of APP_URLS) {
+
+        if (!await cache.match(url)) {
+
+            return false;
+
+        }
+
+    }
+
+    return true;
+
+}
+
+// =========================
+// Очистка старых версий
+// =========================
+
+async function cleanupOldCaches() {
+
+    const activeCache =
+        await getActiveCacheName();
+
+    // Не очищаем кеш, если рабочая
+    // версия недоступна
+
+    if (
+        !await isCacheComplete(activeCache)
+    ) return;
+
+    const previousCache =
+        await getPreviousCacheName();
+
+    const protectedCaches = new Set(
+
+        [
+            activeCache,
+            previousCache
+        ].filter(Boolean)
+
+    );
+
+    const clients = await self.clients.matchAll({
+
+        type: "window",
+
+        includeUncontrolled: true
+
+    });
+
+    const activeClientIds = new Set(
+
+        clients.map(client => client.id)
+
+    );
+
+    const metadata = await caches.open(
+        META_CACHE
+    );
+
+    const clientPrefix = new URL(
+        "__client__/",
+        ROOT
+    ).href;
+
+    const metadataKeys =
+        await metadata.keys();
+
+    for (const request of metadataKeys) {
+
+        if (
+            !request.url.startsWith(
+                clientPrefix
+            )
+        ) continue;
+
+        const clientId = request.url.slice(
+            clientPrefix.length
+        );
+
+        if (activeClientIds.has(clientId)) {
+
+            const response =
+                await metadata.match(request);
+
+            if (response) {
+
+                protectedCaches.add(
+                    await response.text()
+                );
+
+            }
+
+        } else {
+
+            await metadata.delete(request);
+
+        }
+
+    }
+
+    const cacheNames = await caches.keys();
+
+    for (const cacheName of cacheNames) {
+
+        // Удаляем исключительно старые
+        // программные кеши Attimi
+
+        if (
+            cacheName.startsWith(
+                CACHE_PREFIX
+            ) &&
+            !protectedCaches.has(cacheName)
+        ) {
+
+            await caches.delete(cacheName);
+
+        }
+
+    }
+
+}
+
+// =========================
+// Вычисление версии
+// =========================
+
+async function calculateHash(buffer) {
+
+    const digest = await crypto.subtle.digest(
+
+        "SHA-256",
+
+        buffer
+
+    );
+
+    return Array.from(
+
+        new Uint8Array(digest)
+
+    )
+        .map(byte =>
+            byte.toString(16).padStart(2, "0")
+        )
+        .join("");
+
+}
+
+// =========================
+// Загрузка файлов
+// =========================
+
+async function downloadAppFiles() {
+
+    const responses = [];
+
+    const hashes = [];
+
+    for (const path of APP_FILES) {
+
+        const url = new URL(
+            path,
+            ROOT
+        ).href;
+
+        const response = await fetch(url, {
+
+            cache: "no-store"
+
+        });
+
+        if (!response.ok) {
+
+            throw new Error(
+
+                "Не удалось загрузить: " +
+                path
+
+            );
+
+        }
+
+        const contentType =
+            response.headers.get(
+                "content-type"
+            ) || "";
+
+        // Защита от сохранения страницы
+        // ошибки вместо программного файла
+
+        if (
+            !path.endsWith(".html") &&
+            contentType.includes("text/html")
+        ) {
+
+            throw new Error(
+
+                "Получен неверный файл: " +
+                path
+
+            );
+
+        }
+
+        const buffer = await response
+            .clone()
+            .arrayBuffer();
+
+        if (!buffer.byteLength) {
+
+            throw new Error(
+
+                "Получен пустой файл: " +
+                path
+
+            );
+
+        }
+
+        hashes.push(
+
+            await calculateHash(buffer)
+
+        );
+
+        responses.push({
+
+            url,
+
+            response
+
+        });
+
+    }
+
+    const version = await calculateHash(
+
+        new TextEncoder().encode(
+            hashes.join("|")
+        )
+
+    );
+
+    return {
+
+        responses,
+
+        cacheName: CACHE_PREFIX + version
+
+    };
+
+}
+
+// =========================
+// Подготовка новой версии
 // =========================
 
 async function refreshApp() {
@@ -68,143 +437,103 @@ async function refreshApp() {
 
     refreshPromise = (async () => {
 
-        const responses = [];
+        const downloaded =
+            await downloadAppFiles();
 
-        const hashes = [];
+        return await runExclusive(async () => {
 
-        // Загружаем все файлы
+            const cacheName =
+                downloaded.cacheName;
 
-        for (const path of APP_FILES) {
+            const activeCache =
+                await getActiveCacheName();
 
-            const url = new URL(
-                path,
-                ROOT
-            ).href;
+            if (
+                activeCache === cacheName &&
+                await isCacheComplete(cacheName)
+            ) {
 
-            const response = await fetch(url, {
+                await cleanupOldCaches();
 
-                cache: "no-store"
+                return false;
 
-            });
+            }
 
-            if (!response.ok) {
+            // Если такой комплект файлов
+            // ещё не сохранён
+
+            if (
+                !await isCacheComplete(cacheName)
+            ) {
+
+                const cache = await caches.open(
+                    cacheName
+                );
+
+                for (
+                    const item of downloaded.responses
+                ) {
+
+                    await cache.put(
+
+                        item.url,
+
+                        item.response
+
+                    );
+
+                }
+
+            }
+
+            // Проверяем наличие всех файлов
+
+            if (
+                !await isCacheComplete(cacheName)
+            ) {
 
                 throw new Error(
-                    "Не удалось загрузить: " + path
+
+                    "Новая версия загружена не полностью"
+
                 );
 
             }
 
-            const buffer = await response
-                .clone()
-                .arrayBuffer();
+            // Запоминаем предыдущую
+            // рабочую версию
 
-            const digest = await crypto.subtle.digest(
-                "SHA-256",
-                buffer
-            );
+            if (
+                activeCache &&
+                activeCache !== cacheName &&
+                await isCacheComplete(activeCache)
+            ) {
 
-            const hash = Array.from(
-                new Uint8Array(digest)
-            )
-                .map(byte =>
-                    byte.toString(16).padStart(2, "0")
-                )
-                .join("");
+                await writeMetadata(
 
-            hashes.push(hash);
+                    "__previous_cache__",
 
-            responses.push({
-
-                url,
-                response
-
-            });
-
-        }
-
-        // Определяем версию по содержимому файлов
-
-        const versionBuffer = new TextEncoder()
-            .encode(hashes.join("|"));
-
-        const versionDigest =
-            await crypto.subtle.digest(
-                "SHA-256",
-                versionBuffer
-            );
-
-        const version = Array.from(
-            new Uint8Array(versionDigest)
-        )
-            .map(byte =>
-                byte.toString(16).padStart(2, "0")
-            )
-            .join("");
-
-        const cacheName =
-            CACHE_PREFIX + version;
-
-        const previousCache =
-            await getActiveCacheName();
-
-        // Если ничего не изменилось
-
-        if (
-            previousCache === cacheName &&
-            await caches.has(cacheName)
-        ) {
-
-            return false;
-
-        }
-
-        // Сохраняем новую версию
-
-        const cache = await caches.open(
-            cacheName
-        );
-
-        try {
-
-            for (const item of responses) {
-
-                await cache.put(
-
-                    item.url,
-                    item.response
+                    activeCache
 
                 );
 
             }
 
             // Назначаем новую версию рабочей
-            // только после сохранения всех файлов
 
-            const metadata = await caches.open(
-                "attimi-metadata"
-            );
+            await writeMetadata(
 
-            await metadata.put(
+                "__active_cache__",
 
-                new URL(
-                    "__active_cache__",
-                    ROOT
-                ).href,
-
-                new Response(cacheName)
+                cacheName
 
             );
 
-        } catch (error) {
+            await cleanupOldCaches();
 
-            await caches.delete(cacheName);
+            return true;
 
-            throw error;
-
-        }
-
-        return true;
+        });
 
     })();
 
@@ -225,16 +554,34 @@ async function refreshApp() {
 // =========================
 
 self.addEventListener(
+
     "install",
+
     event => {
 
-        event.waitUntil(
+        event.waitUntil((async () => {
 
-            refreshApp()
+            const activeCache =
+                await getActiveCacheName();
 
-        );
+            // При первой установке
+            // загружаем приложение целиком
+
+            if (
+                !await isCacheComplete(activeCache)
+            ) {
+
+                await refreshApp();
+
+            }
+
+            // Не прерываем работу
+            // предыдущего обработчика
+
+        })());
 
     }
+
 );
 
 // =========================
@@ -242,24 +589,164 @@ self.addEventListener(
 // =========================
 
 self.addEventListener(
+
     "activate",
+
     event => {
 
-        event.waitUntil(
+        event.waitUntil((async () => {
 
-            self.clients.claim()
+            await runExclusive(
 
-        );
+                cleanupOldCaches
+
+            );
+
+            await self.clients.claim();
+
+        })());
 
     }
+
 );
 
 // =========================
-// Получение файлов
+// Загрузка приложения
+// =========================
+
+async function serveNavigation(event) {
+
+    const response = await runExclusive(
+
+        async () => {
+
+            let cacheName =
+                await getActiveCacheName();
+
+            // Запасная рабочая версия
+
+            if (
+                !await isCacheComplete(cacheName)
+            ) {
+
+                const previousCache =
+                    await getPreviousCacheName();
+
+                if (
+                    await isCacheComplete(
+                        previousCache
+                    )
+                ) {
+
+                    cacheName = previousCache;
+
+                    await writeMetadata(
+
+                        "__active_cache__",
+
+                        cacheName
+
+                    );
+
+                } else {
+
+                    return null;
+
+                }
+
+            }
+
+            const clientId =
+                event.resultingClientId ||
+                event.clientId;
+
+            // Закрепляем одну версию
+            // за загружаемой страницей
+
+            await setClientCache(
+
+                clientId,
+
+                cacheName
+
+            );
+
+            const cache = await caches.open(
+                cacheName
+            );
+
+            return await cache.match(
+                INDEX_URL
+            );
+
+        }
+
+    );
+
+    return response || fetch(event.request);
+
+}
+
+// =========================
+// Загрузка программных файлов
+// =========================
+
+async function serveAppFile(event, url) {
+
+    const response = await runExclusive(
+
+        async () => {
+
+            let cacheName =
+                await getClientCache(
+                    event.clientId
+                );
+
+            if (!cacheName) {
+
+                cacheName =
+                    await getActiveCacheName();
+
+                await setClientCache(
+
+                    event.clientId,
+
+                    cacheName
+
+                );
+
+            }
+
+            if (!cacheName) return null;
+
+            if (!await caches.has(cacheName)) {
+
+                return null;
+
+            }
+
+            const cache = await caches.open(
+                cacheName
+            );
+
+            return await cache.match(url);
+
+        }
+
+    );
+
+    return response || fetch(event.request);
+
+}
+
+// =========================
+// Обработка запросов
 // =========================
 
 self.addEventListener(
+
     "fetch",
+
     event => {
 
         const request = event.request;
@@ -270,91 +757,60 @@ self.addEventListener(
 
         if (url.origin !== ROOT.origin) return;
 
-        if (!url.pathname.startsWith(
-            ROOT.pathname
-        )) return;
-
-        // Запуск приложения
+        if (
+            !url.pathname.startsWith(
+                ROOT.pathname
+            )
+        ) return;
 
         if (request.mode === "navigate") {
 
-            event.respondWith((async () => {
+            event.respondWith(
 
-                const cacheName =
-                    await getActiveCacheName();
+                serveNavigation(event)
 
-                if (cacheName) {
-
-                    const cache = await caches.open(
-                        cacheName
-                    );
-
-                    const saved = await cache.match(
-                        INDEX_URL
-                    );
-
-                    if (saved) return saved;
-
-                }
-
-                return fetch(request);
-
-            })());
+            );
 
             return;
 
         }
 
-        // Остальные файлы приложения
-
         const normalizedUrl = new URL(
+
             url.pathname,
+
             url.origin
+
         ).href;
 
-        const isAppFile = APP_FILES.some(
+        if (
+            !APP_URLS.has(normalizedUrl)
+        ) return;
 
-            path =>
-                new URL(path, ROOT).href ===
+        event.respondWith(
+
+            serveAppFile(
+
+                event,
+
                 normalizedUrl
+
+            )
 
         );
 
-        if (!isAppFile) return;
-
-        event.respondWith((async () => {
-
-            const cacheName =
-                await getActiveCacheName();
-
-            if (cacheName) {
-
-                const cache = await caches.open(
-                    cacheName
-                );
-
-                const saved = await cache.match(
-                    normalizedUrl
-                );
-
-                if (saved) return saved;
-
-            }
-
-            return fetch(request);
-
-        })());
-
     }
+
 );
 
 // =========================
-// Проверка обновлений
-// по запросу приложения
+// Сообщения от приложения
 // =========================
 
 self.addEventListener(
+
     "message",
+
     event => {
 
         if (
@@ -365,7 +821,8 @@ self.addEventListener(
 
             try {
 
-                const updated = await refreshApp();
+                const updated =
+                    await refreshApp();
 
                 event.source?.postMessage({
 
@@ -375,14 +832,21 @@ self.addEventListener(
 
                 });
 
-            } catch {
+            } catch (error) {
 
-                // При отсутствии интернета
-                // продолжаем работать со старой копией
+                event.source?.postMessage({
+
+                    type: "UPDATE_ERROR"
+
+                });
+
+                // Продолжаем работать
+                // с сохранённой версией
 
             }
 
         })());
 
     }
+
 );

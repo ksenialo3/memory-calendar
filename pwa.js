@@ -7,25 +7,59 @@ let pwaRegistration = null;
 
 let lastUpdateCheck = 0;
 
+let updateCheckRunning = false;
+
+let updateResponseTimer = null;
+
+const UPDATE_INTERVAL = 60000;
+
+// =========================
+// Завершение проверки
+// =========================
+
+function finishUpdateCheck() {
+
+    updateCheckRunning = false;
+
+    if (updateResponseTimer) {
+
+        clearTimeout(
+            updateResponseTimer
+        );
+
+        updateResponseTimer = null;
+
+    }
+
+}
+
 // =========================
 // Проверка обновлений
 // =========================
 
-async function checkAppUpdate() {
+async function checkAppUpdate(
+
+    force = false
+
+) {
 
     if (!navigator.onLine) return;
 
     if (!pwaRegistration) return;
 
+    if (updateCheckRunning) return;
+
     const now = Date.now();
 
-    // Не проверяем слишком часто
-
     if (
-        now - lastUpdateCheck < 60000
+        !force &&
+        now - lastUpdateCheck <
+            UPDATE_INTERVAL
     ) return;
 
     lastUpdateCheck = now;
+
+    updateCheckRunning = true;
 
     try {
 
@@ -38,15 +72,40 @@ async function checkAppUpdate() {
     }
 
     const worker =
+        navigator.serviceWorker.controller ||
         pwaRegistration.active;
 
-    if (!worker) return;
+    if (!worker) {
 
-    worker.postMessage({
+        finishUpdateCheck();
 
-        type: "CHECK_UPDATE"
+        return;
 
-    });
+    }
+
+    // Защита от зависшей проверки
+
+    updateResponseTimer = setTimeout(
+
+        finishUpdateCheck,
+
+        120000
+
+    );
+
+    try {
+
+        worker.postMessage({
+
+            type: "CHECK_UPDATE"
+
+        });
+
+    } catch {
+
+        finishUpdateCheck();
+
+    }
 
 }
 
@@ -80,10 +139,12 @@ async function initializePWA() {
         await navigator.serviceWorker.ready;
 
         console.log(
+
             "Attimi: автономная работа доступна"
+
         );
 
-        checkAppUpdate();
+        checkAppUpdate(true);
 
     } catch (error) {
 
@@ -112,14 +173,34 @@ if ("serviceWorker" in navigator) {
         event => {
 
             if (
-                event.data?.type === "UPDATE_RESULT" &&
-                event.data.updated
+                event.data?.type === "UPDATE_RESULT"
             ) {
+
+                finishUpdateCheck();
+
+                if (event.data.updated) {
+
+                    console.log(
+
+                        "Attimi: новая версия сохранена. " +
+                        "Она будет доступна при следующей загрузке."
+
+                    );
+
+                }
+
+            }
+
+            if (
+                event.data?.type === "UPDATE_ERROR"
+            ) {
+
+                finishUpdateCheck();
 
                 console.log(
 
-                    "Attimi: новая версия сохранена. " +
-                    "Она будет доступна при следующем запуске."
+                    "Attimi: продолжаем работать " +
+                    "с сохранённой версией."
 
                 );
 
@@ -161,7 +242,33 @@ window.addEventListener(
 
     "online",
 
-    checkAppUpdate
+    () => {
+
+        checkAppUpdate(true);
+
+    }
+
+);
+
+// =========================
+// Периодическая проверка
+// =========================
+
+setInterval(
+
+    () => {
+
+        if (
+            document.visibilityState === "visible"
+        ) {
+
+            checkAppUpdate();
+
+        }
+
+    },
+
+    300000
 
 );
 
