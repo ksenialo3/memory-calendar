@@ -31,6 +31,7 @@ let previewUrl = null;
 let returnScreen = "year";
 let returnScroll = 0;
 let originalDate = null;
+let initialDate = "";
 let initialText = "";
 let initialPhoto = null;
 
@@ -89,39 +90,6 @@ function getMemoryPhotoUrl(memory) {
 
 }
 
-// =========================
-// Открытие формы
-// =========================
-function populateMemoryDates(minDate, maxDate) {
-
-    memoryDate.replaceChildren();
-
-    const start = new Date(minDate + "T12:00:00");
-    const end = new Date(maxDate + "T12:00:00");
-
-    for (
-        let date = new Date(end);
-        date >= start;
-        date.setDate(date.getDate() - 1)
-    ) {
-
-        const key = getDateKey(
-            date.getFullYear(),
-            date.getMonth(),
-            date.getDate()
-        );
-
-        const option = document.createElement("option");
-
-        option.value = key;
-        option.textContent = formatMemoryDate(key);
-
-        memoryDate.appendChild(option);
-
-    }
-
-}
-
 
 // =========================
 // Доступный диапазон дат
@@ -129,58 +97,18 @@ function populateMemoryDates(minDate, maxDate) {
 
 function updateMemoryDateBounds() {
 
-    let minDate = getDateKey(
-        displayedYear,
+    memoryDate.min = getDateKey(
+        MIN_YEAR,
         0,
         1
     );
 
-    let maxDate = getDateKey(
-        displayedYear,
-        11,
-        31
-    );
-
-    // Если редактор открыт из месяца,
-    // ограничиваем даты этим месяцем
-
-    if (returnScreen === "month") {
-
-        minDate = getDateKey(
-            selectedYear,
-            selectedMonth,
-            1
-        );
-
-        const lastDay = new Date(
-            selectedYear,
-            selectedMonth + 1,
-            0
-        ).getDate();
-
-        maxDate = getDateKey(
-            selectedYear,
-            selectedMonth,
-            lastDay
-        );
-
-    }
-
-    // Исключаем будущие даты
-
-    if (maxDate > todayKey) {
-
-        maxDate = todayKey;
-
-    }
-
-    memoryDate.min = minDate;
-    memoryDate.max = maxDate;
+    memoryDate.max = todayKey;
 
 }
 
 // =========================
-// Обновление дат в редакторе
+// Обновление доступных дат
 // =========================
 
 function refreshMemoryDateOptions() {
@@ -188,36 +116,13 @@ function refreshMemoryDateOptions() {
     if (
         memoryScreen.hidden ||
         savingMemory ||
-        processingPhoto ||
-        originalDate
+        processingPhoto
     ) return;
-
-    const previousDate = memoryDate.value;
 
     updateMemoryDateBounds();
 
-    populateMemoryDates(
-        memoryDate.min,
-        memoryDate.max
-    );
-
-    // Сохраняем выбранную дату,
-    // не затрагивая текст и фотографию
-
-    if (
-        previousDate >= memoryDate.min &&
-        previousDate <= memoryDate.max
-    ) {
-
-        memoryDate.value = previousDate;
-
-    } else {
-
-        memoryDate.value = memoryDate.max;
-
-    }
-
 }
+
 
 
 function openMemoryEditor(date) {
@@ -251,14 +156,9 @@ function openMemoryEditor(date) {
 
     returnScroll = window.scrollY;
 
-    updateMemoryDateBounds();
+updateMemoryDateBounds();
 
-    populateMemoryDates(
-        memoryDate.min,
-        memoryDate.max
-    );
-
-    loadMemoryDraft(date);
+loadMemoryDraft(date);
 
     yearScreen.hidden = true;
     monthScreen.hidden = true;
@@ -272,10 +172,12 @@ function loadMemoryDraft(date) {
 
     const existing = memories.get(date);
 
-    originalDate = existing ? date : null;
+originalDate = existing ? date : null;
 
-    memoryDate.value = date;
-    memoryDate.disabled = Boolean(existing);
+initialDate = date;
+
+memoryDate.value = date;
+memoryDate.disabled = false;
 
     memoryText.value = existing?.text || "";
 
@@ -306,9 +208,10 @@ function closeMemoryEditor(force = false) {
 
     if (savingMemory || processingPhoto) return;
 
-    const changed =
-        memoryText.value !== initialText ||
-        selectedPhoto !== initialPhoto;
+const changed =
+    memoryDate.value !== initialDate ||
+    memoryText.value !== initialText ||
+    selectedPhoto !== initialPhoto;
 
     if (!force && changed) {
 
@@ -442,6 +345,7 @@ monthPhotoGrid.addEventListener("click", (event) => {
 
 });
 
+
 // =========================
 // Изменение даты
 // =========================
@@ -452,19 +356,27 @@ memoryDate.addEventListener("change", () => {
 
     if (
         !date ||
+        !memoryDate.validity.valid ||
         date < memoryDate.min ||
         date > memoryDate.max
     ) {
 
-        showMemoryError("Выбери доступную дату.");
+        showMemoryError(
+            "Выбери доступную дату."
+        );
+
         return;
 
     }
 
-    if (memories.has(date)) {
+    if (
+        memories.has(date) &&
+        date !== originalDate
+    ) {
 
         showMemoryError(
-            "За этот день уже есть воспоминание. Выбери другую дату."
+            "За этот день уже есть воспоминание. " +
+            "Выбери другую дату."
         );
 
         return;
@@ -689,6 +601,7 @@ removePhotoButton.addEventListener("click", () => {
 // Сохранение воспоминания
 // =========================
 
+
 async function saveMemory() {
 
     if (
@@ -699,21 +612,29 @@ async function saveMemory() {
 
     refreshCurrentDate();
 
-updateMemoryDateBounds();
+    updateMemoryDateBounds();
 
-const date = memoryDate.value;
-const text = memoryText.value.trim();
+    const date = memoryDate.value;
+    const text = memoryText.value.trim();
+
+    // Проверяем выбранную дату
 
     if (
         !date ||
+        !memoryDate.validity.valid ||
         date < memoryDate.min ||
         date > memoryDate.max
     ) {
 
-        showMemoryError("Выбери доступную дату.");
+        showMemoryError(
+            "Выбери доступную дату."
+        );
+
         return;
 
     }
+
+    // Проверяем содержимое воспоминания
 
     if (!selectedPhoto && !text) {
 
@@ -725,25 +646,44 @@ const text = memoryText.value.trim();
 
     }
 
-    if (memories.has(date) && date !== originalDate) {
+    // Защищаем существующие воспоминания
+
+    if (
+        memories.has(date) &&
+        date !== originalDate
+    ) {
 
         showMemoryError(
-            "За этот день уже сохранено воспоминание."
+            "За этот день уже сохранено воспоминание. " +
+            "Выбери другую дату."
         );
 
         return;
 
     }
 
-    const existing = memories.get(date);
+    // Определяем, переносится ли воспоминание
+
+    const movingMemory =
+        originalDate !== null &&
+        originalDate !== date;
+
+    const existing = originalDate
+        ? memories.get(originalDate)
+        : null;
 
     const memory = {
         date: date,
         text: text,
         photo: selectedPhoto,
-        createdAt: existing?.createdAt || Date.now(),
+
+        createdAt:
+            existing?.createdAt || Date.now(),
+
         updatedAt: Date.now()
     };
+
+    // Блокируем повторное сохранение
 
     savingMemory = true;
 
@@ -756,41 +696,90 @@ const text = memoryText.value.trim();
 
     try {
 
-        await memoryDB.save(memory);
+        if (movingMemory) {
+
+            await memoryDB.move(
+                originalDate,
+                memory
+            );
+
+        } else {
+
+            await memoryDB.save(memory);
+
+        }
 
     } catch (error) {
 
         savingMemory = false;
 
-        memoryDate.disabled = Boolean(originalDate);
+        memoryDate.disabled = false;
         memoryText.readOnly = false;
 
         updateSaveButtons();
 
-        showMemoryError(
-            "Не удалось сохранить воспоминание. Проверь доступное место на устройстве и попробуй снова."
-        );
+        if (
+            error?.message ===
+            "За выбранный день уже есть воспоминание."
+        ) {
+
+            showMemoryError(error.message);
+
+        } else {
+
+            showMemoryError(
+                "Не удалось сохранить воспоминание. " +
+                "Попробуй ещё раз."
+            );
+
+        }
 
         return;
 
     }
 
-    // Обновляем сохранённые данные
+    // Удаляем старую дату после успешного переноса
+
+    if (movingMemory) {
+
+        memories.delete(originalDate);
+
+        if (photoUrls.has(originalDate)) {
+
+            URL.revokeObjectURL(
+                photoUrls.get(originalDate)
+            );
+
+            photoUrls.delete(originalDate);
+
+        }
+
+    }
+
+    // Обновляем фотографию
 
     if (photoUrls.has(date)) {
 
-        URL.revokeObjectURL(photoUrls.get(date));
+        URL.revokeObjectURL(
+            photoUrls.get(date)
+        );
+
         photoUrls.delete(date);
 
     }
+
+    // Обновляем сохранённые данные
 
     memories.set(date, memory);
 
     savingMemory = false;
 
+    memoryDate.disabled = false;
     memoryText.readOnly = false;
 
     updateSaveButtons();
+
+    // Обновляем календарь
 
     renderYear(displayedYear);
 

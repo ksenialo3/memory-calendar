@@ -173,11 +173,88 @@ async function saveMany(records) {
 
 }
 
+
+// Перенос воспоминания на другую дату
+
+async function move(oldDate, memory) {
+
+    const db = await open();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(
+            STORE_NAME,
+            "readwrite"
+        );
+
+        const store = transaction.objectStore(
+            STORE_NAME
+        );
+
+        let failure = null;
+
+        transaction.oncomplete = () =>
+            resolve(memory);
+
+        transaction.onabort = () =>
+            reject(
+                failure ||
+                transaction.error ||
+                new Error("Не удалось перенести воспоминание.")
+            );
+
+        const source = store.get(oldDate);
+
+        source.onsuccess = () => {
+
+            if (!source.result) {
+
+                failure = new Error(
+                    "Исходное воспоминание не найдено."
+                );
+
+                transaction.abort();
+
+                return;
+
+            }
+
+            const request = store.add(memory);
+
+            request.onsuccess = () => {
+
+                store.delete(oldDate);
+
+            };
+
+            request.onerror = () => {
+
+                if (
+                    request.error?.name ===
+                    "ConstraintError"
+                ) {
+
+                    failure = new Error(
+                        "За выбранный день уже есть воспоминание."
+                    );
+
+                }
+
+            };
+
+        };
+
+    });
+
+}
+
 return {
     getAll,
     save,
     remove,
-    saveMany
+    saveMany,
+    move
 };
 
 })();
+
