@@ -799,3 +799,54 @@ top: calc(
         calc(24px + env(safe-area-inset-bottom));
 
 }
+
+
+/* =========================
+   Миниатюрная кнопка настроек
+========================= */
+
+#year-screen .settings-trigger {
+
+    width: 34px;
+    height: 34px;
+
+    min-width: 34px;
+    min-height: 34px;
+
+    padding: 0;
+
+    right: calc(
+        18px + (var(--anchor-size) - 34px) / 2
+    );
+
+    top: calc(
+        var(--header-top) +
+        env(safe-area-inset-top) +
+        4px
+    );
+
+    border-width: 0.5px;
+
+}
+
+/* Размер шестерёнки */
+
+#year-screen .settings-trigger svg {
+
+    width: 18px;
+    height: 18px;
+
+}
+
+/* Удобная область нажатия */
+
+#year-screen .settings-trigger::after {
+
+    content: "";
+
+    position: absolute;
+    inset: -5px;
+
+    border-radius: 50%;
+
+}
