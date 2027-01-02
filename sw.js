@@ -30,7 +30,8 @@ const APP_FILES = [
     "./card.js",
     "./settings.js",
     "./manifest.json",
-    "./pwa.js"
+    "./pwa.js",
+    "./fonts/Rubik.ttf"
 
 ];
 
