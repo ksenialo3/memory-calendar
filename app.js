@@ -92,7 +92,7 @@ let selectedYear = currentYear;
 
 // Доступные масштабы
 
-const scaleLevels = [7, 5, 3];
+const scaleLevels = [7, 5, 3, 1];
 
 let scaleIndex = 0;
 
