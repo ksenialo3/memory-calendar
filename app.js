@@ -3,9 +3,13 @@
 // Основные данные
 // =========================
 
-const today = new Date();
+let today = new Date();
 
-const currentYear = today.getFullYear();
+let currentYear = today.getFullYear();
+
+let displayedYear = currentYear;
+
+const MIN_YEAR = 1900;
 
 const monthNames = [
     "Январь",
@@ -107,7 +111,7 @@ function getDateKey(year, month, day) {
     return `${year}-${formattedMonth}-${formattedDay}`;
 }
 
-const todayKey = getDateKey(
+let todayKey = getDateKey(
     today.getFullYear(),
     today.getMonth(),
     today.getDate()
@@ -118,6 +122,8 @@ const todayKey = getDateKey(
 // =========================
 
 function renderYear(year) {
+
+    displayedYear = year;
 
     yearTitle.textContent = year;
 
@@ -235,6 +241,8 @@ function openMonth(year, month) {
 
 function openYear() {
 
+    renderYear(selectedYear);
+
     monthScreen.hidden = true;
     yearScreen.hidden = false;
 
@@ -256,7 +264,7 @@ yearCalendar.addEventListener("click", (event) => {
 
     const month = Number(monthElement.dataset.month);
 
-    openMonth(currentYear, month);
+    openMonth(displayedYear, month);
 
 });
 
@@ -438,16 +446,24 @@ function animateGrid() {
 // Переключение месяцев
 // =========================
 
+
 function changeMonth(direction) {
 
-    const nextMonth = selectedMonth + direction;
+    const nextDate = new Date(
+        selectedYear,
+        selectedMonth + direction,
+        1
+    );
 
-    // Пока работаем в пределах
-    // текущего календарного года
+    const nextYear = nextDate.getFullYear();
 
-    if (nextMonth < 0 || nextMonth > 11) return;
+    if (
+        nextYear < MIN_YEAR ||
+        nextYear > currentYear + 1
+    ) return;
 
-    selectedMonth = nextMonth;
+    selectedYear = nextYear;
+    selectedMonth = nextDate.getMonth();
 
     renderPhotoMonth(
         selectedYear,
@@ -483,6 +499,7 @@ function changeMonth(direction) {
     );
 
 }
+
 
 // =========================
 // Управление касаниями
@@ -809,3 +826,190 @@ document.addEventListener(
         );
 
     });
+
+
+// =========================
+// Выбор календарного года
+// =========================
+
+function chooseYear() {
+
+    const value = prompt(
+
+        "Выбери год от " +
+        MIN_YEAR +
+        " до " +
+        (currentYear + 1),
+
+        String(displayedYear)
+
+    );
+
+    if (value === null) return;
+
+    const year = Number(value.trim());
+
+    if (
+        !Number.isInteger(year) ||
+        year < MIN_YEAR ||
+        year > currentYear + 1
+    ) {
+
+        alert("Выбери доступный календарный год.");
+
+        return;
+
+    }
+
+    renderYear(year);
+
+    window.scrollTo(0, 0);
+
+}
+
+yearTitle.style.cursor = "pointer";
+
+yearTitle.setAttribute(
+    "role",
+    "button"
+);
+
+yearTitle.setAttribute(
+    "tabindex",
+    "0"
+);
+
+yearTitle.setAttribute(
+    "aria-label",
+    "Выбрать календарный год"
+);
+
+yearTitle.addEventListener(
+    "click",
+    chooseYear
+);
+
+yearTitle.addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            event.key === "Enter" ||
+            event.key === " "
+        ) {
+
+            event.preventDefault();
+
+            chooseYear();
+
+        }
+
+    }
+);
+
+
+// =========================
+// Автоматическое обновление даты
+// =========================
+
+function refreshCurrentDate() {
+
+    const now = new Date();
+
+    const newTodayKey = getDateKey(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+    );
+
+    if (newTodayKey === todayKey) return;
+
+    const previousYear = currentYear;
+
+    today = now;
+
+    currentYear = now.getFullYear();
+
+    todayKey = newTodayKey;
+
+    // Если наступил новый год
+    // и открыт актуальный годовой календарь
+
+    if (
+        currentYear !== previousYear &&
+        displayedYear === previousYear &&
+        !yearScreen.hidden
+    ) {
+
+        displayedYear = currentYear;
+
+    }
+
+    // Обновляем календарь
+
+    renderYear(displayedYear);
+
+    if (!monthScreen.hidden) {
+
+        renderPhotoMonth(
+            selectedYear,
+            selectedMonth
+        );
+
+    }
+
+    // Обновляем доступные даты
+    // в открытом редакторе
+
+    if (
+        typeof refreshMemoryDateOptions === "function"
+    ) {
+
+        refreshMemoryDateOptions();
+
+    }
+
+}
+
+// Проверяем дату каждую секунду
+
+setInterval(
+    refreshCurrentDate,
+    1000
+);
+
+// Проверяем при возвращении в приложение
+
+document.addEventListener(
+
+    "visibilitychange",
+
+    () => {
+
+        if (
+            document.visibilityState === "visible"
+        ) {
+
+            refreshCurrentDate();
+
+        }
+
+    }
+
+);
+
+window.addEventListener(
+
+    "pageshow",
+
+    refreshCurrentDate
+
+);
+
+window.addEventListener(
+
+    "focus",
+
+    refreshCurrentDate
+
+);

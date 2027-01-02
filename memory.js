@@ -122,34 +122,31 @@ function populateMemoryDates(minDate, maxDate) {
 
 }
 
-function openMemoryEditor(date) {
 
-    if (!databaseReady) {
+// =========================
+// Доступный диапазон дат
+// =========================
 
-        alert("Хранилище воспоминаний пока недоступно.");
-        return;
+function updateMemoryDateBounds() {
 
-    }
+    let minDate = getDateKey(
+        displayedYear,
+        0,
+        1
+    );
 
-    if (date > todayKey) {
+    let maxDate = getDateKey(
+        displayedYear,
+        11,
+        31
+    );
 
-        alert("Воспоминания можно создавать только за прошедшие дни и сегодня.");
-        return;
-
-    }
-
-    returnScreen = monthScreen.hidden ? "year" : "month";
-    returnScroll = window.scrollY;
-
-    memoryDate.min = `${currentYear}-01-01`;
-    memoryDate.max = todayKey;
-
-    // При создании внутри месяца
-    // ограничиваем выбор этим месяцем
+    // Если редактор открыт из месяца,
+    // ограничиваем даты этим месяцем
 
     if (returnScreen === "month") {
 
-        memoryDate.min = getDateKey(
+        minDate = getDateKey(
             selectedYear,
             selectedMonth,
             1
@@ -161,23 +158,107 @@ function openMemoryEditor(date) {
             0
         ).getDate();
 
-        const monthEnd = getDateKey(
+        maxDate = getDateKey(
             selectedYear,
             selectedMonth,
             lastDay
         );
 
-        memoryDate.max =
-            monthEnd < todayKey ? monthEnd : todayKey;
+    }
+
+    // Исключаем будущие даты
+
+    if (maxDate > todayKey) {
+
+        maxDate = todayKey;
 
     }
 
-    populateMemoryDates(
-    memoryDate.min,
-    memoryDate.max
-);
+    memoryDate.min = minDate;
+    memoryDate.max = maxDate;
 
-loadMemoryDraft(date);
+}
+
+// =========================
+// Обновление дат в редакторе
+// =========================
+
+function refreshMemoryDateOptions() {
+
+    if (
+        memoryScreen.hidden ||
+        savingMemory ||
+        processingPhoto ||
+        originalDate
+    ) return;
+
+    const previousDate = memoryDate.value;
+
+    updateMemoryDateBounds();
+
+    populateMemoryDates(
+        memoryDate.min,
+        memoryDate.max
+    );
+
+    // Сохраняем выбранную дату,
+    // не затрагивая текст и фотографию
+
+    if (
+        previousDate >= memoryDate.min &&
+        previousDate <= memoryDate.max
+    ) {
+
+        memoryDate.value = previousDate;
+
+    } else {
+
+        memoryDate.value = memoryDate.max;
+
+    }
+
+}
+
+
+function openMemoryEditor(date) {
+
+    refreshCurrentDate();
+
+    if (!databaseReady) {
+
+        alert(
+            "Хранилище воспоминаний пока недоступно."
+        );
+
+        return;
+
+    }
+
+    if (date > todayKey) {
+
+        alert(
+            "Воспоминания можно создавать " +
+            "только за прошедшие дни и сегодня."
+        );
+
+        return;
+
+    }
+
+    returnScreen = monthScreen.hidden
+        ? "year"
+        : "month";
+
+    returnScroll = window.scrollY;
+
+    updateMemoryDateBounds();
+
+    populateMemoryDates(
+        memoryDate.min,
+        memoryDate.max
+    );
+
+    loadMemoryDraft(date);
 
     yearScreen.hidden = true;
     monthScreen.hidden = true;
@@ -267,15 +348,50 @@ document.getElementById("close-memory")
 // Кнопки создания
 // =========================
 
+
 document.getElementById("create-memory")
     .addEventListener("click", () => {
 
-        openMemoryEditor(todayKey);
+        refreshCurrentDate();
+
+        // Будущий год
+
+        if (displayedYear > currentYear) {
+
+            alert(
+                "Этот год ещё не наступил."
+            );
+
+            return;
+
+        }
+
+        // Текущий год
+
+        if (displayedYear === currentYear) {
+
+            openMemoryEditor(todayKey);
+
+            return;
+
+        }
+
+        // Прошедший год
+
+        const date = getDateKey(
+            displayedYear,
+            11,
+            31
+        );
+
+        openMemoryEditor(date);
 
     });
 
 document.getElementById("create-month-memory")
     .addEventListener("click", () => {
+
+        refreshCurrentDate();
 
         const firstDate = getDateKey(
             selectedYear,
@@ -581,8 +697,12 @@ async function saveMemory() {
         processingPhoto
     ) return;
 
-    const date = memoryDate.value;
-    const text = memoryText.value.trim();
+    refreshCurrentDate();
+
+updateMemoryDateBounds();
+
+const date = memoryDate.value;
+const text = memoryText.value.trim();
 
     if (
         !date ||
@@ -672,7 +792,7 @@ async function saveMemory() {
 
     updateSaveButtons();
 
-    renderYear(currentYear);
+    renderYear(displayedYear);
 
     if (returnScreen === "month") {
 
@@ -915,7 +1035,7 @@ async function initializeMemories() {
 
         databaseReady = true;
 
-        renderYear(currentYear);
+        renderYear(displayedYear);
 
         if (!monthScreen.hidden) {
 

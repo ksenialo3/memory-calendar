@@ -760,7 +760,7 @@ backupFileInput.addEventListener(
 
             }
 
-            renderYear(currentYear);
+            renderYear(displayedYear);
 
             if (!monthScreen.hidden) {
 

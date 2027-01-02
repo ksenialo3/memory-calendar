@@ -454,7 +454,7 @@ cardDeleteButton.addEventListener("click", async () => {
 
         // Обновляем календари
 
-        renderYear(currentYear);
+        renderYear(displayedYear);
 
         if (!monthScreen.hidden) {
 
