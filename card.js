@@ -25,6 +25,15 @@ const cardDeleteButton = document.getElementById("card-delete");
 const cardFooter = document.getElementById("card-footer");
 const cardHint = document.getElementById("card-hint");
 
+const cardSwipeHint = document.createElement("p");
+
+cardSwipeHint.className = "card-swipe-hint";
+
+cardSwipeHint.textContent =
+    "Смахни, чтобы листать воспоминания";
+
+cardFooter.appendChild(cardSwipeHint);
+
 const cardDotFront = document.getElementById("card-dot-front");
 const cardDotBack = document.getElementById("card-dot-back");
 
@@ -94,12 +103,33 @@ activeMemoryDate = date;
 
     cardDate.textContent = formatMemoryDate(date);
 
-    cardNoteDate.textContent = new Date(
-        date + "T12:00:00"
-    ).toLocaleDateString("ru-RU", {
-        day: "numeric",
+
+const memoryDateValue = new Date(
+    date + "T12:00:00"
+);
+
+const noteMonth = document.createElement("span");
+
+noteMonth.className = "card-note-month";
+
+noteMonth.textContent =
+    memoryDateValue.toLocaleDateString("ru-RU", {
         month: "long"
     });
+
+const noteDay = document.createElement("span");
+
+noteDay.className = "card-note-day";
+
+noteDay.textContent =
+    String(memoryDateValue.getDate())
+        .padStart(2, "0") + ".";
+
+cardNoteDate.replaceChildren(
+    noteMonth,
+    noteDay
+);
+
 
     // Фотография
 
@@ -127,7 +157,19 @@ activeMemoryDate = date;
 
     // Индикатор нужен только при двух сторонах
 
-    cardFooter.hidden = !cardCanFlip;
+
+const canSwipe = memories.size > 1;
+
+cardFooter.hidden = !cardCanFlip && !canSwipe;
+
+cardFooter.querySelector(
+    ".card-pagination"
+).hidden = !cardCanFlip;
+
+cardHint.hidden = !cardCanFlip;
+
+cardSwipeHint.hidden = !canSwipe;
+
 
     cardScreen.hidden = false;
 
