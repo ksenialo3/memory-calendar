@@ -1013,3 +1013,200 @@ window.addEventListener(
     refreshCurrentDate
 
 );
+
+
+// =========================
+// Перелистывание годов
+// =========================
+
+function changeYear(direction) {
+
+    const nextYear = displayedYear + direction;
+
+    if (
+        nextYear < MIN_YEAR ||
+        nextYear > currentYear + 1
+    ) return;
+
+    renderYear(nextYear);
+
+    window.scrollTo(0, 0);
+
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) return;
+
+    yearCalendar.getAnimations()
+        .forEach(animation => animation.cancel());
+
+    yearCalendar.animate(
+        [
+            {
+                opacity: 0.4,
+                transform: `translateX(${direction * 20}px)`
+            },
+            {
+                opacity: 1,
+                transform: "translateX(0)"
+            }
+        ],
+        {
+            duration: 200,
+            easing: "ease-out"
+        }
+    );
+
+}
+
+// =========================
+// Управление жестами года
+// =========================
+
+let yearGesture = null;
+
+let yearSuppressClickUntil = 0;
+
+// Начало касания
+
+yearScreen.addEventListener(
+    "touchstart",
+    event => {
+
+        if (
+            event.touches.length !== 1 ||
+            event.target.closest("button")
+        ) {
+
+            yearGesture = null;
+
+            return;
+
+        }
+
+        yearGesture = {
+
+            x: event.touches[0].clientX,
+
+            y: event.touches[0].clientY
+
+        };
+
+    },
+    { passive: true }
+);
+
+// Движение пальца
+
+yearScreen.addEventListener(
+    "touchmove",
+    event => {
+
+        if (!yearGesture) return;
+
+        if (event.touches.length !== 1) {
+
+            yearGesture = null;
+
+            return;
+
+        }
+
+        const dx =
+            event.touches[0].clientX -
+            yearGesture.x;
+
+        const dy =
+            event.touches[0].clientY -
+            yearGesture.y;
+
+        if (
+            Math.abs(dx) > 15 &&
+            Math.abs(dx) > Math.abs(dy) * 1.5
+        ) {
+
+            if (event.cancelable) {
+
+                event.preventDefault();
+
+            }
+
+        }
+
+    },
+    { passive: false }
+);
+
+// Завершение касания
+
+yearScreen.addEventListener(
+    "touchend",
+    event => {
+
+        if (!yearGesture) return;
+
+        if (event.touches.length !== 0) {
+
+            yearGesture = null;
+
+            return;
+
+        }
+
+        const touch = event.changedTouches[0];
+
+        const dx =
+            touch.clientX - yearGesture.x;
+
+        const dy =
+            touch.clientY - yearGesture.y;
+
+        yearGesture = null;
+
+        if (
+            Math.abs(dx) > 65 &&
+            Math.abs(dx) > Math.abs(dy) * 1.5
+        ) {
+
+            yearSuppressClickUntil =
+                Date.now() + 350;
+
+            changeYear(dx < 0 ? 1 : -1);
+
+        }
+
+    }
+);
+
+// Отмена касания
+
+yearScreen.addEventListener(
+    "touchcancel",
+    () => {
+
+        yearGesture = null;
+
+    }
+);
+
+// Защита от случайного открытия месяца
+// или окна выбора года после смахивания
+
+yearScreen.addEventListener(
+    "click",
+    event => {
+
+        if (
+            Date.now() < yearSuppressClickUntil
+        ) {
+
+            event.preventDefault();
+
+            event.stopImmediatePropagation();
+
+        }
+
+    },
+    true
+);

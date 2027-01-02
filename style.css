@@ -560,3 +560,14 @@ body,
 #month-gesture-area * {
     touch-action: pan-y;
 }
+
+/* Горизонтальное перелистывание годов */
+
+#year-screen,
+#year-screen * {
+    touch-action: pan-y;
+}
+
+#year-screen {
+    overscroll-behavior-x: none;
+}
