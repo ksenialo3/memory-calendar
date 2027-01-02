@@ -692,3 +692,49 @@
     border-radius: 12px;
 
 }
+
+
+/* =========================
+   Плавающая кнопка настроек
+========================= */
+
+.settings-trigger {
+
+    min-height: 44px;
+
+    padding: 12px 20px;
+
+    gap: 8px;
+
+    background: var(--surface);
+
+    color: var(--text);
+
+    border: 1px solid var(--border);
+
+    border-radius: 30px;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+
+    box-shadow:
+        0 6px 24px rgba(0, 0, 0, 0.08);
+
+    transition:
+        transform 200ms ease,
+        opacity 200ms ease;
+
+}
+
+.settings-trigger:active {
+
+    transform:
+        translateX(-50%)
+        scale(0.94);
+
+    opacity: 1;
+
+}
