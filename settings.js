@@ -809,3 +809,536 @@ backupFileInput.addEventListener(
 
     }
 );
+
+
+// =========================
+// Персонализация Attimi
+// =========================
+
+const APPEARANCE_KEY = "attimi-appearance";
+
+const appearanceRoot =
+    document.documentElement;
+
+const themePalette =
+    document.getElementById("theme-palette");
+
+const customThemeColor =
+    document.getElementById("custom-theme-color");
+
+const themeOptions =
+    document.querySelectorAll(".theme-option");
+
+// =========================
+// Готовые цвета
+// =========================
+
+const appearanceColors = [
+
+    { name: "Малиновый", color: "#ec629d" },
+
+    { name: "Персиковый", color: "#f59b72" },
+
+    { name: "Лимонный", color: "#eac74e" },
+
+    { name: "Фисташковый", color: "#a5be65" },
+
+    { name: "Мятный", color: "#62bba9" },
+
+    { name: "Голубой", color: "#75a9e9" },
+
+    { name: "Лавандовый", color: "#a18be8" },
+
+    { name: "Вишнёвый", color: "#c94e65" }
+
+];
+
+let appearance = {
+
+    mode: "light",
+
+    color: "#ec629d"
+
+};
+
+// =========================
+// Проверка цвета
+// =========================
+
+function isAppearanceColor(value) {
+
+    return (
+        typeof value === "string" &&
+        /^#[0-9a-fA-F]{6}$/.test(value)
+    );
+
+}
+
+// =========================
+// Преобразование цвета
+// =========================
+
+function appearanceHexToHsl(hex) {
+
+    const r =
+        parseInt(hex.slice(1, 3), 16) / 255;
+
+    const g =
+        parseInt(hex.slice(3, 5), 16) / 255;
+
+    const b =
+        parseInt(hex.slice(5, 7), 16) / 255;
+
+    const max = Math.max(r, g, b);
+
+    const min = Math.min(r, g, b);
+
+    const delta = max - min;
+
+    let h = 0;
+
+    let s = 0;
+
+    const l = (max + min) / 2;
+
+    if (delta !== 0) {
+
+        s = delta /
+            (1 - Math.abs(2 * l - 1));
+
+        switch (max) {
+
+            case r:
+
+                h = ((g - b) / delta) % 6;
+
+                break;
+
+            case g:
+
+                h = (b - r) / delta + 2;
+
+                break;
+
+            case b:
+
+                h = (r - g) / delta + 4;
+
+                break;
+
+        }
+
+        h *= 60;
+
+        if (h < 0) h += 360;
+
+    }
+
+    return {
+
+        h: Math.round(h),
+
+        s: Math.round(s * 100),
+
+        l: Math.round(l * 100)
+
+    };
+
+}
+
+// =========================
+// Контрастный цвет текста
+// =========================
+
+function getAppearanceTextColor(hex) {
+
+    const channels = [
+
+        parseInt(hex.slice(1, 3), 16),
+
+        parseInt(hex.slice(3, 5), 16),
+
+        parseInt(hex.slice(5, 7), 16)
+
+    ].map(value => {
+
+        const channel = value / 255;
+
+        return channel <= 0.04045
+
+            ? channel / 12.92
+
+            : Math.pow(
+                (channel + 0.055) / 1.055,
+                2.4
+            );
+
+    });
+
+    const luminance =
+
+        channels[0] * 0.2126 +
+
+        channels[1] * 0.7152 +
+
+        channels[2] * 0.0722;
+
+    const whiteContrast =
+        1.05 / (luminance + 0.05);
+
+    const blackContrast =
+        (luminance + 0.05) / 0.05;
+
+    return whiteContrast > blackContrast
+
+        ? "#ffffff"
+
+        : "#000000";
+
+}
+
+// =========================
+// Применение оформления
+// =========================
+
+function applyAppearance() {
+
+    const color = appearance.color;
+
+    const dark =
+        appearance.mode === "dark";
+
+    const { h, s } =
+        appearanceHexToHsl(color);
+
+    const secondaryHue =
+        (h + 42) % 360;
+
+    const saturation =
+        Math.min(s, 85);
+
+    appearanceRoot.dataset.theme =
+        appearance.mode;
+
+    const variables = {
+
+        "--accent": color,
+
+        "--on-accent":
+            getAppearanceTextColor(color),
+
+        "--background": dark
+
+            ? `hsl(${h}, ${saturation * 0.15}%, 9%)`
+
+            : `hsl(${h}, ${saturation * 0.45}%, 98%)`,
+
+        "--accent-soft": dark
+
+            ? `hsl(${h}, ${saturation * 0.48}%, 22%)`
+
+            : `hsl(${h}, ${saturation * 0.85}%, 88%)`,
+
+        "--accent-secondary": dark
+
+            ? `hsl(${secondaryHue}, ${saturation * 0.45}%, 20%)`
+
+            : `hsl(${secondaryHue}, ${saturation * 0.7}%, 89%)`,
+
+        "--accent-ink": dark
+
+            ? `hsl(${h}, ${saturation}%, 80%)`
+
+            : `hsl(${h}, ${saturation}%, 30%)`,
+
+        "--surface-soft": dark
+
+            ? `hsl(${h}, ${saturation * 0.2}%, 17%)`
+
+            : `hsl(${h}, ${saturation * 0.35}%, 95%)`,
+
+        "--surface-solid": dark
+
+            ? `hsl(${h}, ${saturation * 0.12}%, 16%)`
+
+            : "#ffffff"
+
+    };
+
+    for (
+        const [name, value]
+        of Object.entries(variables)
+    ) {
+
+        appearanceRoot.style.setProperty(
+            name,
+            value
+        );
+
+    }
+
+    // Цвет системной области
+
+    const themeMeta =
+        document.querySelector(
+            'meta[name="theme-color"]'
+        );
+
+    if (themeMeta) {
+
+        themeMeta.setAttribute(
+
+            "content",
+
+            variables["--background"]
+
+        );
+
+    }
+
+    updateAppearanceControls();
+
+}
+
+// =========================
+// Сохранение оформления
+// =========================
+
+function saveAppearance() {
+
+    try {
+
+        localStorage.setItem(
+
+            APPEARANCE_KEY,
+
+            JSON.stringify(appearance)
+
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "Не удалось сохранить оформление",
+            error
+        );
+
+    }
+
+}
+
+// =========================
+// Обновление элементов
+// =========================
+
+function updateAppearanceControls() {
+
+    themeOptions.forEach(button => {
+
+        const active =
+            button.dataset.mode ===
+            appearance.mode;
+
+        button.classList.toggle(
+            "active",
+            active
+        );
+
+        button.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
+
+    });
+
+    themePalette
+        .querySelectorAll(".theme-color-button")
+        .forEach(button => {
+
+            const active =
+                button.dataset.color ===
+                appearance.color.toLowerCase();
+
+            button.classList.toggle(
+                "active",
+                active
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+
+        });
+
+    customThemeColor.value =
+        appearance.color;
+
+}
+
+// =========================
+// Создание палитры
+// =========================
+
+function renderAppearancePalette() {
+
+    themePalette.replaceChildren();
+
+    for (const item of appearanceColors) {
+
+        const button =
+            document.createElement("button");
+
+        button.type = "button";
+
+        button.className =
+            "theme-color-button";
+
+        button.dataset.color =
+            item.color;
+
+        button.style.setProperty(
+            "--swatch",
+            item.color
+        );
+
+        button.style.setProperty(
+
+            "--swatch-text",
+
+            getAppearanceTextColor(item.color)
+
+        );
+
+        button.setAttribute(
+            "aria-label",
+            item.name
+        );
+
+        button.title = item.name;
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                appearance.color =
+                    item.color;
+
+                applyAppearance();
+
+                saveAppearance();
+
+            }
+        );
+
+        themePalette.appendChild(button);
+
+    }
+
+}
+
+// =========================
+// Переключение оформления
+// =========================
+
+themeOptions.forEach(button => {
+
+    button.addEventListener(
+        "click",
+        () => {
+
+            appearance.mode =
+                button.dataset.mode === "dark"
+
+                    ? "dark"
+
+                    : "light";
+
+            applyAppearance();
+
+            saveAppearance();
+
+        }
+    );
+
+});
+
+// =========================
+// Собственный цвет
+// =========================
+
+customThemeColor.addEventListener(
+    "input",
+    event => {
+
+        const color =
+            event.target.value;
+
+        if (!isAppearanceColor(color)) {
+
+            return;
+
+        }
+
+        appearance.color =
+            color.toLowerCase();
+
+        applyAppearance();
+
+    }
+);
+
+customThemeColor.addEventListener(
+    "change",
+    saveAppearance
+);
+
+// =========================
+// Загрузка оформления
+// =========================
+
+function initializeAppearance() {
+
+    try {
+
+        const saved = JSON.parse(
+
+            localStorage.getItem(
+                APPEARANCE_KEY
+            )
+
+        );
+
+        if (saved) {
+
+            appearance.mode =
+                saved.mode === "dark"
+
+                    ? "dark"
+
+                    : "light";
+
+            if (
+                isAppearanceColor(saved.color)
+            ) {
+
+                appearance.color =
+                    saved.color.toLowerCase();
+
+            }
+
+        }
+
+    } catch (error) {
+
+        // Используем стандартное оформление
+
+    }
+
+    renderAppearancePalette();
+
+    applyAppearance();
+
+}
+
+initializeAppearance();

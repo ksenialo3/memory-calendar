@@ -27,13 +27,50 @@
 
 <title>Attimi</title>
 
+
+<script>
+    try {
+
+        const appearance = JSON.parse(
+            localStorage.getItem("attimi-appearance")
+        );
+
+        if (appearance) {
+
+            if (
+                /^#[0-9a-fA-F]{6}$/.test(
+                    appearance.color
+                )
+            ) {
+
+                document.documentElement.style
+                    .setProperty(
+                        "--accent",
+                        appearance.color
+                    );
+
+            }
+
+            document.documentElement.dataset.theme =
+                appearance.mode === "dark"
+                    ? "dark"
+                    : "light";
+
+        }
+
+    } catch (error) {
+
+        // Используем стандартное оформление
+
+    }
+</script>
+
 <link rel="manifest" href="./manifest.json">
 
-<link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./memory.css">
 <link rel="stylesheet" href="./card.css">
+<link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./settings.css">
-
 </head>
 
 <body>
@@ -531,6 +568,111 @@
         </button>
 
     </header>
+
+
+<!-- Персонализация -->
+
+<p class="settings-label">
+    Оформление
+</p>
+
+<div class="appearance-card">
+
+    <h2 class="appearance-title">
+        Режим оформления
+    </h2>
+
+    <div class="theme-options">
+
+        <button
+            class="theme-option"
+            data-mode="light"
+            type="button"
+            aria-pressed="false">
+
+            <div class="theme-preview preview-light">
+
+                <div class="preview-heading"></div>
+
+                <div class="preview-grid">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+            </div>
+
+            <span>Светлая</span>
+
+        </button>
+
+        <button
+            class="theme-option"
+            data-mode="dark"
+            type="button"
+            aria-pressed="false">
+
+            <div class="theme-preview preview-dark">
+
+                <div class="preview-heading"></div>
+
+                <div class="preview-grid">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+            </div>
+
+            <span>Тёмная</span>
+
+        </button>
+
+    </div>
+
+    <div class="appearance-divider"></div>
+
+    <h2 class="appearance-title">
+        Твой цвет
+    </h2>
+
+    <p class="appearance-description">
+        Сделай это пространство своим.
+    </p>
+
+    <div
+        id="theme-palette"
+        class="theme-palette">
+    </div>
+
+    <label class="custom-color-row">
+
+        <span class="custom-color-info">
+
+            <strong>Свой оттенок</strong>
+
+            <small>
+                Выбери любой любимый цвет
+            </small>
+
+        </span>
+
+        <input
+            id="custom-theme-color"
+            class="custom-theme-color"
+            type="color"
+            value="#ec629d"
+            aria-label="Выбрать свой цвет">
+
+    </label>
+
+</div>
 
     <p class="settings-label">
         Твои воспоминания

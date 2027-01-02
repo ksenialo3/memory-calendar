@@ -3,14 +3,99 @@
    Основные переменные
 ========================= */
 
+
 :root {
-    --background: #faf8f5;
-    --text: #302e2b;
-    --muted: #a49e96;
-    --accent: #747e68;
-    --future: #d4d0ca;
-    --line: #faf8f5;
+
+    color-scheme: light;
+
+    /* Основные цвета */
+
+    --accent: #ec629d;
+
+    --background: #fff9fc;
+    --text: #252127;
+    --muted: #756d77;
+    --future: #9c939e;
+
+    /* Адаптивные оттенки */
+
+    --accent-soft: #f9dce9;
+    --accent-secondary: #e8d8fa;
+    --accent-ink: #9c285a;
+    --on-accent: #222024;
+
+    /* Поверхности */
+
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-solid: #ffffff;
+    --surface-soft: #f6edf3;
+
+    --line: rgba(255, 255, 255, 0.7);
+    --border: rgba(40, 30, 45, 0.09);
+
+    /* Контрастные кнопки */
+
+    --button-background: #242126;
+    --button-text: #ffffff;
+
+    /* Состояния */
+
+    --success: #287c52;
+    --danger: #b83d50;
+
+    /* Геометрия */
+
+    --radius-small: 12px;
+    --radius-medium: 18px;
+    --radius-large: 26px;
+
+    /* Эффекты */
+
+    --glass-blur: 18px;
+
+    --shadow-soft:
+        0 8px 30px rgba(30, 20, 35, 0.06);
+
+    --transition-fast: 180ms ease;
+    --transition-normal: 350ms ease;
+
 }
+
+/* =========================
+   Тёмное оформление
+========================= */
+
+:root[data-theme="dark"] {
+
+    color-scheme: dark;
+
+    --background: #18161c;
+    --text: #f5eff6;
+    --muted: #b8afbf;
+    --future: #8d8495;
+
+    --accent-soft: #392637;
+    --accent-secondary: #30243e;
+    --accent-ink: #ffb9d7;
+
+    --surface: rgba(255, 255, 255, 0.08);
+    --surface-solid: #29252e;
+    --surface-soft: #302a35;
+
+    --line: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.12);
+
+    --button-background: #f5eff6;
+    --button-text: #242126;
+
+    --success: #8cdbb0;
+    --danger: #ff9aab;
+
+    --shadow-soft:
+        0 8px 30px rgba(0, 0, 0, 0.15);
+
+}
+
 
 /* =========================
    Общие настройки
@@ -570,4 +655,270 @@ body,
 
 #year-screen {
     overscroll-behavior-x: none;
+}
+
+
+/* =========================
+   Визуальная система Attimi
+========================= */
+
+body {
+
+    background: var(--background);
+    color: var(--text);
+
+    min-height: 100dvh;
+
+    transition:
+        background-color var(--transition-normal),
+        color var(--transition-normal);
+
+}
+
+/* Мягкий градиент */
+
+body::before {
+
+    content: "";
+
+    position: fixed;
+    inset: 0;
+
+    z-index: -1;
+
+    pointer-events: none;
+
+    background:
+
+        radial-gradient(
+            ellipse at 95% 5%,
+            var(--accent-soft),
+            transparent 58%
+        ),
+
+        radial-gradient(
+            ellipse at 0% 95%,
+            var(--accent-secondary),
+            transparent 60%
+        ),
+
+        var(--background);
+
+}
+
+body {
+
+    isolation: isolate;
+
+}
+
+/* Контрастные основные кнопки */
+
+.add-button,
+.save-memory-button {
+
+    background: var(--button-background);
+    color: var(--button-text);
+
+    transition:
+        transform var(--transition-fast),
+        background-color var(--transition-normal);
+
+}
+
+.add-button:active,
+.save-memory-button:active {
+
+    transform: scale(0.94);
+
+}
+
+/* Сохранённые дни */
+
+.day.has-memory {
+
+    background: var(--accent);
+    color: var(--on-accent);
+
+}
+
+/* Сегодняшний день */
+
+.day.today:not(.has-memory) {
+
+    color: var(--accent-ink);
+
+}
+
+.day.today.has-memory {
+
+    outline: 1px solid var(--accent-ink);
+    outline-offset: 1px;
+
+}
+
+/* Фотокалендарь */
+
+.photo-day {
+
+    background: var(--surface-soft);
+
+}
+
+.photo-day.future {
+
+    background: var(--surface);
+
+}
+
+.photo-day.empty {
+
+    background: transparent;
+
+}
+
+/* Последнее воспоминание */
+
+.latest-memory {
+
+    border-color: var(--border);
+
+}
+
+.latest-memory-empty,
+.latest-memory-note {
+
+    background: var(--surface);
+    color: var(--text);
+
+}
+
+/* Базовое оформление редактора */
+
+.memory-date,
+.memory-text,
+.photo-actions button {
+
+    background: var(--surface-solid);
+    color: var(--text);
+
+    border-color: var(--border);
+
+}
+
+.memory-photo-area {
+
+    background: var(--surface-soft);
+    border-color: var(--border);
+
+}
+
+.photo-placeholder,
+.memory-label,
+.memory-subtitle {
+
+    color: var(--muted);
+
+}
+
+.memory-text::placeholder {
+
+    color: var(--muted);
+
+}
+
+.save-text-button {
+
+    color: var(--accent-ink);
+
+}
+
+.close-button,
+.card-icon-button {
+
+    background: var(--surface);
+    color: var(--text);
+
+}
+
+.memory-error {
+
+    color: var(--danger);
+
+}
+
+/* Воспоминания без фотографии */
+
+.photo-day.text-only {
+
+    background: var(--accent-soft);
+
+}
+
+.photo-day.text-only .photo-day-number {
+
+    color: var(--text);
+    text-shadow: none;
+
+}
+
+/* Карточки воспоминаний */
+
+.card-screen {
+
+    background: var(--background);
+
+}
+
+.memory-card-front {
+
+    background: var(--surface-soft);
+
+}
+
+.memory-card-back {
+
+    background: var(--surface-solid);
+    color: var(--text);
+
+}
+
+.card-note-date {
+
+    color: var(--accent-ink);
+
+}
+
+.card-menu {
+
+    background: var(--surface-solid);
+    border-color: var(--border);
+
+}
+
+.card-menu button {
+
+    color: var(--text);
+
+}
+
+.card-menu .card-delete-button {
+
+    color: var(--danger);
+
+}
+
+/* Уменьшение движения */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+
+    }
+
 }

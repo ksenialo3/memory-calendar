@@ -262,3 +262,433 @@
 
     font-size: 11px;
 }
+
+
+/* =========================
+   Обновлённые настройки
+========================= */
+
+.settings-screen {
+
+    background: transparent;
+
+}
+
+.settings-trigger {
+
+    background: var(--surface-solid);
+    color: var(--muted);
+
+    box-shadow: var(--shadow-soft);
+
+    border: 1px solid var(--border);
+
+    backdrop-filter:
+        blur(var(--glass-blur));
+
+    -webkit-backdrop-filter:
+        blur(var(--glass-blur));
+
+}
+
+.settings-header h1 {
+
+    font-size: 34px;
+    letter-spacing: -1.5px;
+
+}
+
+.settings-close {
+
+    background: var(--surface);
+    color: var(--text);
+
+}
+
+.settings-label,
+.storage-size,
+.settings-action-text small,
+.settings-chevron,
+.settings-privacy {
+
+    color: var(--muted);
+
+}
+
+.storage-card,
+.settings-group,
+.appearance-card {
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+
+    box-shadow: var(--shadow-soft);
+
+    backdrop-filter:
+        blur(var(--glass-blur));
+
+    -webkit-backdrop-filter:
+        blur(var(--glass-blur));
+
+}
+
+.storage-caption,
+.settings-action {
+
+    color: var(--accent-ink);
+
+}
+
+.storage-count,
+.settings-action-text strong {
+
+    color: var(--text);
+
+}
+
+.settings-action + .settings-action {
+
+    border-color: var(--border);
+
+}
+
+.backup-status {
+
+    color: var(--success);
+
+}
+
+.backup-status.error {
+
+    color: var(--danger);
+
+}
+
+/* =========================
+   Персонализация
+========================= */
+
+.appearance-card {
+
+    padding: 20px;
+
+}
+
+.appearance-title {
+
+    margin: 0 0 14px;
+
+    font-size: 15px;
+    font-weight: 500;
+
+}
+
+.appearance-description {
+
+    margin: -6px 0 18px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    line-height: 1.5;
+
+}
+
+/* =========================
+   Выбор светлой и тёмной темы
+========================= */
+
+.theme-options {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+}
+
+.theme-option {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+
+    padding: 8px 8px 12px;
+
+    border: 2px solid var(--border);
+    border-radius: 18px;
+
+    background: transparent;
+    color: var(--text);
+
+    font-size: 12px;
+
+    transition:
+        border-color var(--transition-fast),
+        transform var(--transition-fast);
+
+}
+
+.theme-option.active {
+
+    border-color: var(--accent);
+
+}
+
+.theme-option:active {
+
+    transform: scale(0.96);
+
+}
+
+/* Миниатюры оформления */
+
+.theme-preview {
+
+    width: 100%;
+    height: 100px;
+
+    padding: 12px;
+
+    border-radius: 11px;
+
+    overflow: hidden;
+
+}
+
+.preview-light {
+
+    background: #fff8fc;
+
+}
+
+.preview-dark {
+
+    background: #211e26;
+
+}
+
+.preview-heading {
+
+    width: 45%;
+    height: 9px;
+
+    margin-bottom: 12px;
+
+    border-radius: 10px;
+
+    background: var(--accent);
+
+}
+
+.preview-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 5px;
+
+}
+
+.preview-grid span {
+
+    height: 22px;
+
+    border-radius: 5px;
+
+}
+
+.preview-light .preview-grid span {
+
+    background: #eee7ef;
+
+}
+
+.preview-dark .preview-grid span {
+
+    background: #ffffff20;
+
+}
+
+.preview-grid span:nth-child(2),
+.preview-grid span:nth-child(5) {
+
+    background: var(--accent);
+
+    opacity: 0.8;
+
+}
+
+/* Разделитель */
+
+.appearance-divider {
+
+    height: 1px;
+
+    margin: 22px 0;
+
+    background: var(--border);
+
+}
+
+/* =========================
+   Готовые цвета
+========================= */
+
+.theme-palette {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    justify-items: center;
+
+    gap: 16px 8px;
+
+    margin-bottom: 24px;
+
+}
+
+.theme-color-button {
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    padding: 0;
+
+    border: 2px solid transparent;
+    border-radius: 50%;
+
+    background: var(--swatch);
+
+    transition:
+        transform var(--transition-fast);
+
+}
+
+.theme-color-button.active {
+
+    outline: 2px solid var(--swatch);
+    outline-offset: 3px;
+
+}
+
+.theme-color-button.active::after {
+
+    content: "✓";
+
+    color: var(--swatch-text, white);
+
+    font-size: 18px;
+    font-weight: 500;
+
+}
+
+.theme-color-button:active {
+
+    transform: scale(0.88);
+
+}
+
+/* =========================
+   Собственный цвет
+========================= */
+
+.custom-color-row {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 14px;
+
+    background: var(--surface-soft);
+
+    border-radius: var(--radius-medium);
+
+    cursor: pointer;
+
+}
+
+.custom-color-info {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+}
+
+.custom-color-info strong {
+
+    color: var(--text);
+
+    font-size: 13px;
+    font-weight: 500;
+
+}
+
+.custom-color-info small {
+
+    color: var(--muted);
+
+    font-size: 11px;
+    line-height: 1.4;
+
+}
+
+.custom-theme-color {
+
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    padding: 0;
+
+    border: none;
+
+    background: transparent;
+
+    cursor: pointer;
+
+}
+
+.custom-theme-color::-webkit-color-swatch-wrapper {
+
+    padding: 0;
+
+}
+
+.custom-theme-color::-webkit-color-swatch {
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+}
+
+.custom-theme-color::-moz-color-swatch {
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+}
